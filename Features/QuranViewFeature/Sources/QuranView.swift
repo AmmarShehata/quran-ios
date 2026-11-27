@@ -25,7 +25,8 @@ import ViewConstrainer
 @MainActor
 protocol QuranViewDelegate: AnyObject {
     func onQuranViewTapped(_ quranView: QuranView)
-    func onQuranViewPointerMoved(_ quranView: QuranView, overBars: Bool)
+    /// `point` is in window coordinates.
+    func onQuranViewPointerMoved(_ quranView: QuranView, to point: CGPoint, overBars: Bool)
     func canTogglePlayPause(in quranView: QuranView) -> Bool
     func onQuranViewPlayPauseKeyPressed(_ quranView: QuranView)
 }
@@ -208,7 +209,7 @@ class QuranView: UIView, UIGestureRecognizerDelegate, UINavigationBarDelegate {
             guard let bar, bar.alpha > 0 else { return false }
             return bar.bounds.contains(sender.location(in: bar))
         }
-        delegate?.onQuranViewPointerMoved(self, overBars: overBars)
+        delegate?.onQuranViewPointerMoved(self, to: sender.location(in: nil), overBars: overBars)
     }
 
     // MARK: Private

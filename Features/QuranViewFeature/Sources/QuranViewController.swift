@@ -204,10 +204,11 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
     }
 
     /// On Mac the bars show while the pointer moves and hide once it rests, like a video player.
-    func onQuranViewPointerMoved(_ quranView: QuranView, overBars: Bool) {
+    func onQuranViewPointerMoved(_ quranView: QuranView, to point: CGPoint, overBars: Bool) {
         guard interactor.contentStatus == nil, quranView.contentView != nil else {
             return
         }
+        interactor.hoverVerse(at: overBars ? nil : point)
         if statusBarHidden {
             setBarsHidden(false)
         } else {
@@ -536,6 +537,10 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
 
         quranView?.setBarsHidden(hidden, animated: true)
         rail.setBarsHidden(hidden, animated: true)
+        // The hover tint fades with the bars and the cursor.
+        if hidden {
+            interactor.hoverVerse(at: nil)
+        }
 
         NoorAnimation.animate {
             self.statusBarHidden = hidden

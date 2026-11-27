@@ -16,6 +16,7 @@ final class VerseOverlaysTests: XCTestCase {
         overlays.colorHighlights = [first: .green, other: .blue]
         overlays.notedVerses = [second, other]
         overlays.pointedWord = Word(verse: second, wordNumber: 1)
+        overlays.hoveredVerse = first
 
         let restricted = overlays.restricted(to: page)
 
@@ -26,6 +27,7 @@ final class VerseOverlaysTests: XCTestCase {
         XCTAssertEqual(restricted.colorHighlights, [first: .green])
         XCTAssertEqual(restricted.notedVerses, [second])
         XCTAssertEqual(restricted.pointedWord, overlays.pointedWord)
+        XCTAssertEqual(restricted.hoveredVerse, first)
         XCTAssertEqual(overlays.playingVerses, [second, other, first])
     }
 
@@ -36,12 +38,14 @@ final class VerseOverlaysTests: XCTestCase {
         overlays.navigationTarget = other
         overlays.navigationHighlight = other
         overlays.pointedWord = Word(verse: other, wordNumber: 1)
+        overlays.hoveredVerse = other
 
         let restricted = overlays.restricted(to: page)
 
         XCTAssertNil(restricted.navigationTarget)
         XCTAssertNil(restricted.navigationHighlight)
         XCTAssertNil(restricted.pointedWord)
+        XCTAssertNil(restricted.hoveredVerse)
     }
 
     func test_scrollingTarget_prefersPlayingVerseOverNavigation() {

@@ -32,11 +32,16 @@ extension VerseOverlays {
     static let playingColor = UIColor.recitation.withAlphaComponent(opacity)
     static let selectionColor = UIColor.systemBlue.withAlphaComponent(opacity)
     static let navigationColor = UIColor.systemGray.withAlphaComponent(opacity)
+    static let hoverColor = UIColor.systemGray.withAlphaComponent(opacity / 2)
 
     // TODO: Use Color
     public func versesByHighlights() -> [AyahNumber: UIColor] {
-        // Sort order: selection, playback, navigation, saved highlights
+        // Sort order: selection, playback, navigation, saved highlights, hover
         var versesByHighlights: [AyahNumber: UIColor] = [:]
+
+        if let hoveredVerse {
+            versesByHighlights[hoveredVerse] = Self.hoverColor
+        }
 
         for (verse, color) in colorHighlights {
             versesByHighlights[verse] = color.uiColor.withAlphaComponent(Self.opacity)

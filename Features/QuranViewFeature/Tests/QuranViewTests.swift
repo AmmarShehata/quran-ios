@@ -279,7 +279,7 @@ final class QuranViewTests: XCTestCase {
 
         func onQuranViewTapped(_ quranView: QuranView) {}
 
-        func onQuranViewPointerMoved(_ quranView: QuranView, overBars: Bool) {}
+        func onQuranViewPointerMoved(_ quranView: QuranView, to point: CGPoint, overBars: Bool) {}
 
         func canTogglePlayPause(in quranView: QuranView) -> Bool {
             canTogglePlayPause

@@ -42,6 +42,18 @@ final class VerseOverlaysThemeTests: XCTestCase {
         ])
     }
 
+    func testHoverPaintsOnlyVersesWithNoOtherHighlight() {
+        let verses = Quran.hafsMadani1405.pages[0].verses
+        var overlays = VerseOverlays()
+        overlays.hoveredVerse = verses[0]
+
+        XCTAssertEqual(overlays.versesByHighlights(), [verses[0]: VerseOverlays.hoverColor])
+
+        overlays.playingVerses = [verses[0]]
+
+        XCTAssertEqual(overlays.versesByHighlights(), [verses[0]: VerseOverlays.playingColor])
+    }
+
     private func resolved(_ color: UIColor) -> UIColor {
         color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
     }

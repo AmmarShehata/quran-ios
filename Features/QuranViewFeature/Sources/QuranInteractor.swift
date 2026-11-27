@@ -488,6 +488,12 @@ final class QuranInteractor: WordPointerListener, ContentListener, NoteEditorLis
         contentViewModel?.highlightWord(word)
     }
 
+    /// Tints the verse under the Mac pointer, unless the word pointer shows the word there instead.
+    func hoverVerse(at point: CGPoint?) {
+        let verse = isWordPointerActive ? nil : point.flatMap { contentViewController?.verse(at: $0) }
+        contentViewModel?.highlightHoveredVerse(verse)
+    }
+
     func onIsWordPointerActiveUpdated(to isWordPointerActive: Bool) {
         self.isWordPointerActive = isWordPointerActive
         wordTextPreferences.isWordPointerActive = isWordPointerActive

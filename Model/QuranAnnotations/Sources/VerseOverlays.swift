@@ -29,6 +29,8 @@ public struct VerseOverlays: Equatable {
     #endif
 
     public var pointedWord: Word?
+    /// The verse under the Mac pointer. Faintest highlight; any other highlight covers it.
+    public var hoveredVerse: AyahNumber?
 
     /// The playing, selected, navigation-highlighted and word-pointed verses. `nil` when the option is off or no audio plays.
     public var undimmedVerses: Set<AyahNumber>? {
@@ -64,6 +66,7 @@ extension VerseOverlays {
         overlays.colorHighlights = colorHighlights.filter { $0.key.page == page }
         overlays.notedVerses = notedVerses.filter { $0.page == page }
         overlays.pointedWord = pointedWord.flatMap { $0.verse.page == page ? $0 : nil }
+        overlays.hoveredVerse = hoveredVerse.flatMap { $0.page == page ? $0 : nil }
         #if QURAN_SYNC
         overlays.collectionVerses = collectionVerses.filter { $0.page == page }
         overlays.readingBookmarks = readingBookmarks.filter { bookmark in

@@ -138,6 +138,13 @@ public final class ContentViewModel: ObservableObject {
         overlays.pointedWord = word
     }
 
+    public func highlightHoveredVerse(_ verse: AyahNumber?) {
+        // The pointer moves often; redraw only when it crosses into another verse.
+        if overlays.hoveredVerse != verse {
+            overlays.hoveredVerse = verse
+        }
+    }
+
     public func highlightReadingAyah(_ ayah: AyahNumber?) {
         if ayah != nil {
             // Playback takes over scrolling; don't pull the reader back to the navigated verse when it stops.
