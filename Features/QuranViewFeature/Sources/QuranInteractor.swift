@@ -484,6 +484,10 @@ final class QuranInteractor: WordPointerListener, ContentListener, NoteEditorLis
         contentViewController?.word(at: point)
     }
 
+    func frame(of word: Word) -> CGRect? {
+        contentViewController?.frame(of: word)
+    }
+
     func highlightWord(_ word: Word?) {
         contentViewModel?.highlightWord(word)
     }

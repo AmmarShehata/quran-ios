@@ -105,7 +105,11 @@ public final class WordPointerViewController: UIViewController {
             case .hidePopover:
                 hideWordPopover()
             case .showPopover(let text):
-                showWordPopover(text: text, at: localPoint)
+                if let frame = viewModel.selectedWordFrame {
+                    showWordPopover(text: text, over: view.convert(frame, from: nil))
+                } else {
+                    showWordPopover(text: text, at: localPoint)
+                }
             }
         }
     }
@@ -151,6 +155,15 @@ public final class WordPointerViewController: UIViewController {
         let action = PopoverAction(image: nil, title: text, handler: nil)
         popover.backgroundColor = view.tintColor
         popover.show(to: newPoint, isUpward: isUpward, with: [action])
+    }
+
+    /// Centres the bubble just above the word, or just below it near the top.
+    func showWordPopover(text: String, over wordFrame: CGRect) {
+        let isUpward = lookingUpward(wordFrame.origin)
+        let point = CGPoint(x: wordFrame.midX, y: isUpward ? wordFrame.maxY : wordFrame.minY)
+        let action = PopoverAction(image: nil, title: text, handler: nil)
+        popover.backgroundColor = view.tintColor
+        popover.show(to: point, isUpward: isUpward, with: [action])
     }
 
     func hideWordPopover() {

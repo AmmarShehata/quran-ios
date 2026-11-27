@@ -68,6 +68,11 @@ public final class ContentViewController: UIViewController, UIGestureRecognizerD
         return nil
     }
 
+    /// The frame of `word`, in window coordinates, if a visible page shows it.
+    public func frame(of word: Word) -> CGRect? {
+        viewModel.geometryActions.lazy.compactMap { $0.wordFrame(word) }.first
+    }
+
     /// The verse at `point`, in window coordinates.
     public func verse(at point: CGPoint) -> AyahNumber? {
         let actions = viewModel.geometryActions

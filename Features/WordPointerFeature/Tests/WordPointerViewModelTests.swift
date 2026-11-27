@@ -71,6 +71,10 @@ private final class WordPointerListenerFake: WordPointerListener {
         word
     }
 
+    func frame(of word: Word) -> CGRect? {
+        nil
+    }
+
     func highlightWord(_ position: Word?) { }
 
     // MARK: Private

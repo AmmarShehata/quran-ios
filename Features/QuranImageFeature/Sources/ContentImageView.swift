@@ -54,7 +54,8 @@ struct ContentImageView: View {
             PageGeometryActions(
                 id: ObjectIdentifier(viewModel),
                 word: { point in viewModel.wordAtGlobalPoint(point) },
-                verse: { point in viewModel.wordAtGlobalPoint(point)?.verse }
+                verse: { point in viewModel.wordAtGlobalPoint(point)?.verse },
+                wordFrame: { word in viewModel.globalFrame(of: word) }
             )
         )
         .onAppear { viewModel.onAppear() }

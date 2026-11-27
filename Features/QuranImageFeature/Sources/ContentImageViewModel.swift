@@ -142,6 +142,11 @@ class ContentImageViewModel: ObservableObject {
         return imagePage?.wordFrames.wordAtLocation(localPoint, imageScale: scale)
     }
 
+    func globalFrame(of word: Word) -> CGRect? {
+        imagePage?.wordFrames.wordFrameForWord(word)?.rect.scaled(by: scale)
+            .offsetBy(dx: imageFrame.minX, dy: imageFrame.minY)
+    }
+
     // MARK: Private
 
     private let imageDataService: ImageDataService

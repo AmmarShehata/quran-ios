@@ -16,6 +16,8 @@ import WordTextService
 public protocol WordPointerListener: AnyObject {
     func onWordPointerPanBegan()
     func word(at point: CGPoint) -> Word?
+    /// The frame of `word`, in window coordinates.
+    func frame(of word: Word) -> CGRect?
     func highlightWord(_ position: Word?)
 }
 
@@ -76,6 +78,11 @@ final class WordPointerViewModel {
             crasher.recordError(error, reason: "Error calling WordTextService")
             return .hidePopover
         }
+    }
+
+    /// The frame of the word whose translation is showing, in window coordinates.
+    var selectedWordFrame: CGRect? {
+        selectedWord.flatMap { listener?.frame(of: $0) }
     }
 
     func unhighlightWord() {
