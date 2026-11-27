@@ -25,8 +25,12 @@ extension QuranViewController: QuranMenuCommands {
         case #selector(togglePlayback(_:)), #selector(stopPlayback(_:)),
              #selector(playNextVerse(_:)), #selector(playPreviousVerse(_:)):
             return !isTypingOrPresenting && interactor.canTogglePlayPause
-        case #selector(toggleTranslation(_:)):
+        case #selector(toggleTranslation(_:)), #selector(showThemeSettings(_:)):
             return !isTypingOrPresenting
+        case #selector(toggleTwoPages(_:)):
+            return !isTypingOrPresenting && interactor.canToggleTwoPages
+        case #selector(toggleWordPointer(_:)):
+            return !isTypingOrPresenting && interactor.canToggleWordPointer
         default:
             return super.canPerformAction(action, withSender: sender)
         }
@@ -34,8 +38,15 @@ extension QuranViewController: QuranMenuCommands {
 
     override func validate(_ command: UICommand) {
         super.validate(command)
-        if command.action == #selector(toggleTranslation(_:)) {
+        switch command.action {
+        case #selector(toggleTranslation(_:)):
             command.state = interactor.quranMode == .translation ? .on : .off
+        case #selector(toggleTwoPages(_:)):
+            command.state = interactor.isTwoPagesEnabled ? .on : .off
+        case #selector(toggleWordPointer(_:)):
+            command.state = interactor.isWordPointerActive ? .on : .off
+        default:
+            break
         }
     }
 
@@ -49,6 +60,18 @@ extension QuranViewController: QuranMenuCommands {
 
     func toggleTranslation(_ sender: Any?) {
         interactor.toggleQuranMode()
+    }
+
+    func toggleTwoPages(_ sender: Any?) {
+        interactor.toggleTwoPages()
+    }
+
+    func toggleWordPointer(_ sender: Any?) {
+        interactor.toggleWordPointer()
+    }
+
+    func showThemeSettings(_ sender: Any?) {
+        interactor.showThemeSettings()
     }
 
     func togglePlayback(_ sender: Any?) {

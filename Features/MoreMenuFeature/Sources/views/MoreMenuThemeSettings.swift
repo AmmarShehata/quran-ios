@@ -53,9 +53,7 @@ struct MoreMenuThemeSettingsMenuItem: View {
             // capture the window before dismissing
             let window = viewController?.view.window
             navigator?.dismiss {
-                let controller = ThemeSettingsController(rootView: themeSettingsView())
-                controller.modalPresentationStyle = .formSheet
-
+                let controller = themeSettingsController(showFontSize: showFontSize, showArabicFontSize: showArabicFontSize)
                 let parentVC = window?.rootViewController?.deepPresentedViewController()
                 parentVC?.present(controller, animated: true)
             }
@@ -70,10 +68,15 @@ struct MoreMenuThemeSettingsMenuItem: View {
         .buttonStyle(BackgroundHighlightingStyle())
         UIViewControllerReader(viewController: $viewController)
     }
+}
 
-    private func themeSettingsView() -> some View {
-        MoreMenuThemeSettingsView(showFontSize: showFontSize, showArabicFontSize: showArabicFontSize)
-    }
+@MainActor
+func themeSettingsController(showFontSize: Bool, showArabicFontSize: Bool) -> UIViewController {
+    let controller = ThemeSettingsController(
+        rootView: MoreMenuThemeSettingsView(showFontSize: showFontSize, showArabicFontSize: showArabicFontSize)
+    )
+    controller.modalPresentationStyle = .formSheet
+    return controller
 }
 
 private struct SectionHeader: View {

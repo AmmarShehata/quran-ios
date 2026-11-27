@@ -229,6 +229,36 @@ final class QuranInteractor: WordPointerListener, ContentListener, NoteEditorLis
         presenter?.presentMoreMenu(viewController)
     }
 
+    // The menu bar's copies of More menu items, shown when the More menu would show them.
+
+    var isTwoPagesEnabled: Bool {
+        contentStatePreferences.twoPagesEnabled
+    }
+
+    var canToggleTwoPages: Bool {
+        MoreMenuWindowOptions(window: presenter?.readerWindow).twoPages != .alwaysOff
+    }
+
+    var canToggleWordPointer: Bool {
+        readingPreferences.reading.supportsWordPositions && quranMode == .arabic
+    }
+
+    func toggleTwoPages() {
+        contentStatePreferences.twoPagesEnabled.toggle()
+    }
+
+    func toggleWordPointer() {
+        onIsWordPointerActiveUpdated(to: !isWordPointerActive)
+    }
+
+    func showThemeSettings() {
+        let viewController = deps.moreMenuBuilder.buildThemeSettings(
+            showFontSize: quranMode == .translation,
+            showArabicFontSize: contentStatePreferences.showArabicInTranslation
+        )
+        presenter?.present(viewController, animated: true)
+    }
+
     func onQuranModeUpdated() {
         let noTranslationsSelected = selectedTranslationsPreferences.selectedTranslationIds.isEmpty
         if quranMode == .translation, noTranslationsSelected {
@@ -543,7 +573,7 @@ final class QuranInteractor: WordPointerListener, ContentListener, NoteEditorLis
     private let input: QuranInput
     private var audioBanner: AudioBannerViewModel?
     private var cancellables: Set<AnyCancellable> = []
-    private var isWordPointerActive: Bool
+    private(set) var isWordPointerActive: Bool
     private var wordPointer: WordPointerViewController?
 
     private var visiblePageCancellable: AnyCancellable?

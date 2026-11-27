@@ -53,6 +53,16 @@ public enum MacMenu {
                 input: "t",
                 modifierFlags: .command
             ),
+            UIMenu(options: .displayInline, children: [
+                UICommand(title: l("menu.twoPages"), action: #selector(QuranMenuCommands.toggleTwoPages(_:))),
+                UICommand(title: l("menu.pointer"), action: #selector(QuranMenuCommands.toggleWordPointer(_:))),
+            ]),
+            UIMenu(options: .displayInline, children: [
+                UICommand(
+                    title: l("menu.theme_settings") + "…",
+                    action: #selector(QuranMenuCommands.showThemeSettings(_:))
+                ),
+            ]),
         ])
     }
 
