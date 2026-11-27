@@ -100,6 +100,51 @@ final class ContentViewModelTests: XCTestCase {
         XCTAssertNil(service.overlays.navigationHighlight)
     }
 
+    func testNextPageMovesOnePageInSinglePageMode() {
+        let pages = Quran.hafsMadani1405.pages
+        let sut = makeSUT()
+        sut.onPageContentAppear(pagingStrategy: .singlePage)
+        sut.visiblePages = [pages[2]]
+
+        sut.showNextPage()
+
+        XCTAssertEqual(sut.visiblePages, [pages[3]])
+    }
+
+    func testNextPageMovesOneSpreadInTwoPageMode() {
+        let pages = Quran.hafsMadani1405.pages
+        let sut = makeSUT()
+        sut.onPageContentAppear(pagingStrategy: .doublePage)
+        // On opening, only the spread's first page is visible.
+        sut.visiblePages = [pages[0]]
+
+        sut.showNextPage()
+
+        XCTAssertEqual(sut.visiblePages, [pages[2]])
+    }
+
+    func testPreviousPageMovesOneSpreadInTwoPageMode() {
+        let pages = Quran.hafsMadani1405.pages
+        let sut = makeSUT()
+        sut.onPageContentAppear(pagingStrategy: .doublePage)
+        sut.visiblePages = [pages[2], pages[3]]
+
+        sut.showPreviousPage()
+
+        XCTAssertEqual(sut.visiblePages, [pages[0]])
+    }
+
+    func testPreviousPageStaysOnTheFirstPage() {
+        let pages = Quran.hafsMadani1405.pages
+        let sut = makeSUT()
+        sut.onPageContentAppear(pagingStrategy: .doublePage)
+        sut.visiblePages = [pages[0], pages[1]]
+
+        sut.showPreviousPage()
+
+        XCTAssertEqual(sut.visiblePages, [pages[0], pages[1]])
+    }
+
     func testModeChangeScrollsRebuiltContentToTheNavigatedVerse() {
         let sut = makeSUT()
         sut.onPageContentAppear(pagingStrategy: .singlePage)

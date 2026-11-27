@@ -909,3 +909,12 @@
 "quran_id.entry.subtitle" = "Yolculuğunuzu Kur'an uygulaması, Quran.com ve diğer bağlı uygulamalar arasında eşitleyin.";
 // Footnote under the "Sign in with Quran ID" button. Keep "Quran Foundation" and "Quran.com" in English.
 "quran_id.footnote" = "Quran.com'un arkasındaki kâr amacı gütmeyen kuruluş Quran Foundation'dan ücretsiz bir hesap.";
+
+/* Mac menu bar */
+"menu.mac.go" = "Git";
+"menu.mac.playback" = "Oynatma";
+"menu.mac.next-page" = "Sonraki Sayfa";
+"menu.mac.previous-page" = "Önceki Sayfa";
+"menu.mac.play-pause" = "Oynat/Duraklat";
+"menu.mac.bigger-text" = "Metni Büyüt";
+"menu.mac.smaller-text" = "Metni Küçült";

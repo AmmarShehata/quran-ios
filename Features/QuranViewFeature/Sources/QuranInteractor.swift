@@ -137,6 +137,40 @@ final class QuranInteractor: WordPointerListener, ContentListener, NoteEditorLis
         audioBanner?.togglePlayPauseFromKeyboard()
     }
 
+    func stopFromKeyboard() {
+        audioBanner?.stopFromKeyboard()
+    }
+
+    func stepForwardFromKeyboard() {
+        audioBanner?.stepForwardFromKeyboard()
+    }
+
+    func stepBackwardFromKeyboard() {
+        audioBanner?.stepBackwardFromKeyboard()
+    }
+
+    // MARK: - Keyboard Navigation
+
+    func showNextPage() {
+        contentViewModel?.showNextPage()
+    }
+
+    func showPreviousPage() {
+        contentViewModel?.showPreviousPage()
+    }
+
+    func toggleQuranMode() {
+        contentStatePreferences.quranMode = quranMode == .arabic ? .translation : .arabic
+    }
+
+    func changeTranslationFontSize(bigger: Bool) {
+        // FontSize raw values shrink as sizes grow, from accessibility5 (-6) to xSmall (5).
+        let current = fontSizePreferences.translationFontSize
+        if let size = FontSize(rawValue: current.rawValue + (bigger ? -1 : 1)) {
+            fontSizePreferences.translationFontSize = size
+        }
+    }
+
     func start() {
         #if QURAN_SYNC
         deps.annotationsObserver.$readingBookmarks
@@ -512,6 +546,7 @@ final class QuranInteractor: WordPointerListener, ContentListener, NoteEditorLis
     private let contentStatePreferences = QuranContentStatePreferences.shared
     private let selectedTranslationsPreferences = SelectedTranslationsPreferences.shared
     private let wordTextPreferences = WordTextPreferences.shared
+    private let fontSizePreferences = FontSizePreferences.shared
 
     private var deps: Deps
     private let input: QuranInput

@@ -969,3 +969,12 @@
 "quran_id.entry.subtitle" = "قۇرئان ئەپى، Quran.com ۋە باشقا ئۇلانغان ئەپلەردىكى سەپىرىڭىزنى ماسقەدەملەڭ.";
 // Footnote under the "Sign in with Quran ID" button. Keep "Quran Foundation" and "Quran.com" in English.
 "quran_id.footnote" = "Quran.com نىڭ ئارقىسىدىكى پايدا ئالمايدىغان تەشكىلات Quran Foundation تەمىنلىگەن ھەقسىز ھېسابات.";
+
+/* Mac menu bar */
+"menu.mac.go" = "يۆتكىلىش";
+"menu.mac.playback" = "قويۇش";
+"menu.mac.next-page" = "كېيىنكى بەت";
+"menu.mac.previous-page" = "ئالدىنقى بەت";
+"menu.mac.play-pause" = "قويۇش/توختىتىش";
+"menu.mac.bigger-text" = "تېكىستنى چوڭايتىش";
+"menu.mac.smaller-text" = "تېكىستنى كىچىكلىتىش";

@@ -145,6 +145,16 @@ public final class ContentViewModel: ObservableObject {
         overlays.playingVerses = [ayah].compactMap { $0 }
     }
 
+    /// Shows the next page, or the next spread in two-page mode.
+    public func showNextPage() {
+        showPage(movingBy: 1)
+    }
+
+    /// Shows the previous page, or the previous spread in two-page mode.
+    public func showPreviousPage() {
+        showPage(movingBy: -1)
+    }
+
     // MARK: Internal
 
     let deps: Deps
@@ -260,6 +270,20 @@ public final class ContentViewModel: ObservableObject {
             swap(&start, &end)
         }
         return start.array(to: end)
+    }
+
+    /// Two-page spreads pair pages by index from the first page, and on opening only
+    /// the spread's first page may be visible, so step from that page's spread.
+    private func showPage(movingBy offset: Int) {
+        let pages = deps.quran.pages
+        guard let first = visiblePages.first, let index = pages.firstIndex(of: first) else {
+            return
+        }
+        let step = contentLayout?.pagingStrategy == .doublePage ? 2 : 1
+        let target = (index / step + offset) * step
+        if pages.indices.contains(target) {
+            visiblePages = [pages[target]]
+        }
     }
 
     private func configureInitialPage() {

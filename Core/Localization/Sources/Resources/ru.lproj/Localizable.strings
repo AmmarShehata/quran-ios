@@ -966,3 +966,12 @@
 "quran_id.entry.subtitle" = "Синхронизируйте свой путь в приложении Коран, на Quran.com и в других подключённых приложениях.";
 // Footnote under the "Sign in with Quran ID" button. Keep "Quran Foundation" and "Quran.com" in English.
 "quran_id.footnote" = "Бесплатный аккаунт от Quran Foundation — некоммерческой организации, стоящей за Quran.com.";
+
+/* Mac menu bar */
+"menu.mac.go" = "Переход";
+"menu.mac.playback" = "Воспроизведение";
+"menu.mac.next-page" = "Следующая страница";
+"menu.mac.previous-page" = "Предыдущая страница";
+"menu.mac.play-pause" = "Воспроизвести/Пауза";
+"menu.mac.bigger-text" = "Увеличить текст";
+"menu.mac.smaller-text" = "Уменьшить текст";

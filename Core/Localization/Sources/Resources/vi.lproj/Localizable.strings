@@ -880,3 +880,12 @@
 "quran_id.entry.subtitle" = "Đồng bộ hành trình của bạn trên ứng dụng Kinh Quran, Quran.com và các ứng dụng đã kết nối khác.";
 // Footnote under the "Sign in with Quran ID" button. Keep "Quran Foundation" and "Quran.com" in English.
 "quran_id.footnote" = "Tài khoản miễn phí từ Quran Foundation, tổ chức phi lợi nhuận đứng sau Quran.com.";
+
+/* Mac menu bar */
+"menu.mac.go" = "Đi tới";
+"menu.mac.playback" = "Phát";
+"menu.mac.next-page" = "Trang tiếp theo";
+"menu.mac.previous-page" = "Trang trước";
+"menu.mac.play-pause" = "Phát/Tạm dừng";
+"menu.mac.bigger-text" = "Chữ lớn hơn";
+"menu.mac.smaller-text" = "Chữ nhỏ hơn";

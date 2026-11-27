@@ -69,6 +69,12 @@ class QuranView: UIView, UIGestureRecognizerDelegate, UINavigationBarDelegate {
     let navigationBar = UINavigationBar()
     let navigationItem = UINavigationItem()
 
+    // On Mac nothing in the reader takes keyboard focus, so the reader takes first responder
+    // itself; otherwise menu bar commands never reach it.
+    override var canBecomeFirstResponder: Bool {
+        ProcessInfo.processInfo.isMacCatalystApp
+    }
+
     /// Presented editors aren't in this responder chain, so they keep space for typing.
     override var keyCommands: [UIKeyCommand]? {
         let commands = super.keyCommands ?? []

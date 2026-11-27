@@ -159,6 +159,7 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        quranView?.becomeFirstResponder()
         decidesStatusBar = true
         updateContentVerticalBarContent()
     }

@@ -968,3 +968,12 @@
 "quran_id.entry.subtitle" = "Qur’on ilovasi, Quran.com va boshqa ulangan ilovalardagi yo‘lingizni sinxronlang.";
 // Footnote under the "Sign in with Quran ID" button. Keep "Quran Foundation" and "Quran.com" in English.
 "quran_id.footnote" = "Quran.com ortidagi notijorat tashkilot Quran Foundation’dan bepul hisob.";
+
+/* Mac menu bar */
+"menu.mac.go" = "Oʻtish";
+"menu.mac.playback" = "Ijro";
+"menu.mac.next-page" = "Keyingi sahifa";
+"menu.mac.previous-page" = "Oldingi sahifa";
+"menu.mac.play-pause" = "Ijro/Pauza";
+"menu.mac.bigger-text" = "Matnni kattalashtirish";
+"menu.mac.smaller-text" = "Matnni kichraytirish";

@@ -696,3 +696,12 @@
 "quran_id.entry.subtitle" = "زامن رحلتك عبر تطبيق القرآن وموقع Quran.com والتطبيقات المتصلة الأخرى.";
 // Footnote under the "Sign in with Quran ID" button. Keep "Quran Foundation" and "Quran.com" in English.
 "quran_id.footnote" = "حساب مجاني من Quran Foundation، المؤسسة غير الربحية التي تقف وراء Quran.com.";
+
+/* Mac menu bar */
+"menu.mac.go" = "الانتقال";
+"menu.mac.playback" = "التشغيل";
+"menu.mac.next-page" = "الصفحة التالية";
+"menu.mac.previous-page" = "الصفحة السابقة";
+"menu.mac.play-pause" = "تشغيل/إيقاف مؤقت";
+"menu.mac.bigger-text" = "تكبير النص";
+"menu.mac.smaller-text" = "تصغير النص";

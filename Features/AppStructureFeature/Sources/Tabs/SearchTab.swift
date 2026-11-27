@@ -45,7 +45,7 @@ private final class SearchTabInteractor: TabInteractor {
     private let searchBuilder: SearchBuilder
 }
 
-private class SearchTabViewController: TabViewController {
+final class SearchTabViewController: TabViewController {
     override func getTabBarItem() -> UITabBarItem {
         UITabBarItem(tabBarSystemItem: .search, tag: 0)
     }

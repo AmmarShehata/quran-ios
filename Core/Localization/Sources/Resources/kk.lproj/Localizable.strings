@@ -950,3 +950,12 @@
 "quran_id.entry.subtitle" = "Құран қосымшасы, Quran.com және басқа қосылған қосымшалар арасында жолыңызды синхрондаңыз.";
 // Footnote under the "Sign in with Quran ID" button. Keep "Quran Foundation" and "Quran.com" in English.
 "quran_id.footnote" = "Quran.com-ның артындағы коммерциялық емес ұйым Quran Foundation ұсынатын тегін есептік жазба.";
+
+/* Mac menu bar */
+"menu.mac.go" = "Өту";
+"menu.mac.playback" = "Ойнату";
+"menu.mac.next-page" = "Келесі бет";
+"menu.mac.previous-page" = "Алдыңғы бет";
+"menu.mac.play-pause" = "Ойнату/Кідірту";
+"menu.mac.bigger-text" = "Мәтінді үлкейту";
+"menu.mac.smaller-text" = "Мәтінді кішірейту";

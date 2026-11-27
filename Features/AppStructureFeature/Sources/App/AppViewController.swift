@@ -100,6 +100,18 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
         updateCrashContext(selectedIndex: index)
     }
 
+    /// Menu bar command: switches to the Search tab.
+    @objc
+    func showSearch(_ sender: Any?) {
+        selectTab { $0 is SearchTabViewController }
+    }
+
+    /// Menu bar command: switches to the Settings tab.
+    @objc
+    func showSettings(_ sender: Any?) {
+        selectTab { $0 is SettingsTabViewController }
+    }
+
     func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
         previousTabOrientations = tabBarController.supportedInterfaceOrientations
         return true
@@ -169,6 +181,15 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
         crashContext.setSelectedTab(tab)
         crashContext.setScreen(tab)
         logger.info("Crash context: selected tab \(tab)")
+    }
+
+    private func selectTab(where matches: (UIViewController) -> Bool) {
+        guard let index = viewControllers?.firstIndex(where: matches) else {
+            logger.error("Menu: tab is unavailable")
+            return
+        }
+        selectedIndex = index
+        updateCrashContext(selectedIndex: index)
     }
 }
 

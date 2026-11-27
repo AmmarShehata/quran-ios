@@ -114,6 +114,21 @@ public final class AudioBannerViewModel: ObservableObject {
         togglePlayPause()
     }
 
+    public func stopFromKeyboard() {
+        logger.info("AudioBanner: stop key pressed. State: \(playingState)")
+        stop()
+    }
+
+    public func stepForwardFromKeyboard() {
+        logger.info("AudioBanner: step forward key pressed. State: \(playingState)")
+        stepForward()
+    }
+
+    public func stepBackwardFromKeyboard() {
+        logger.info("AudioBanner: step backward key pressed. State: \(playingState)")
+        stepBackward()
+    }
+
     // MARK: Internal
 
     weak var listener: AudioBannerListener?
