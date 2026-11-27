@@ -25,6 +25,7 @@ import ViewConstrainer
 @MainActor
 protocol QuranViewDelegate: AnyObject {
     func onQuranViewTapped(_ quranView: QuranView)
+    func onQuranViewPointerMoved(_ quranView: QuranView, overBars: Bool)
     func canTogglePlayPause(in quranView: QuranView) -> Bool
     func onQuranViewPlayPauseKeyPressed(_ quranView: QuranView)
 }
@@ -68,12 +69,6 @@ class QuranView: UIView, UIGestureRecognizerDelegate, UINavigationBarDelegate {
 
     let navigationBar = UINavigationBar()
     let navigationItem = UINavigationItem()
-
-    // On Mac nothing in the reader takes keyboard focus, so the reader takes first responder
-    // itself; otherwise menu bar commands never reach it.
-    override var canBecomeFirstResponder: Bool {
-        ProcessInfo.processInfo.isMacCatalystApp
-    }
 
     /// Presented editors aren't in this responder chain, so they keep space for typing.
     override var keyCommands: [UIKeyCommand]? {
@@ -192,12 +187,33 @@ class QuranView: UIView, UIGestureRecognizerDelegate, UINavigationBarDelegate {
     }
 
     override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        gestureRecognizer != tapGesture || !isFirstResponder // dismiss bars only if not first responder
+        // On Mac the pointer, not a click, shows the bars.
+        guard gestureRecognizer == tapGesture else { return true }
+        return !isFirstResponder && !ProcessInfo.processInfo.isMacCatalystApp // dismiss bars only if not first responder
+    }
+
+    @objc
+    func onPointerHovered(_ sender: UIHoverGestureRecognizer) {
+        guard sender.state == .began || sender.state == .changed else {
+            return
+        }
+        // Scrolling moves the pages under a still pointer, so only real pointer moves count.
+        let location = sender.location(in: self)
+        defer { lastPointerLocation = location }
+        guard let last = lastPointerLocation, hypot(location.x - last.x, location.y - last.y) > 1 else {
+            return
+        }
+        let overBars = [navigationBar, audioView].contains { bar in
+            guard let bar, bar.alpha > 0 else { return false }
+            return bar.bounds.contains(sender.location(in: bar))
+        }
+        delegate?.onQuranViewPointerMoved(self, overBars: overBars)
     }
 
     // MARK: Private
 
     private let tapGesture = UITapGestureRecognizer()
+    private var lastPointerLocation: CGPoint?
     private var audioView: UIView?
     private var navigationBarHidden = false
     private var audioBarHidden = false
@@ -339,6 +355,9 @@ class QuranView: UIView, UIGestureRecognizerDelegate, UINavigationBarDelegate {
         tapGesture.addTarget(self, action: #selector(onViewTapped(_:)))
         tapGesture.delegate = self
         addGestureRecognizer(tapGesture)
+        if ProcessInfo.processInfo.isMacCatalystApp {
+            addGestureRecognizer(UIHoverGestureRecognizer(target: self, action: #selector(onPointerHovered(_:))))
+        }
 
         // navigation bar
         addAutoLayoutSubview(navigationBar)

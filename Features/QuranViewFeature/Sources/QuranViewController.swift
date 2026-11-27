@@ -159,7 +159,7 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        quranView?.becomeFirstResponder()
+        becomeFirstResponder()
         decidesStatusBar = true
         updateContentVerticalBarContent()
     }
@@ -200,6 +200,27 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
     func onQuranViewTapped(_ quranView: QuranView) {
         if interactor.contentStatus == nil && quranView.contentView != nil {
             setBarsHidden(!statusBarHidden)
+        }
+    }
+
+    /// On Mac the bars show while the pointer moves and hide once it rests, like a video player.
+    func onQuranViewPointerMoved(_ quranView: QuranView, overBars: Bool) {
+        guard interactor.contentStatus == nil, quranView.contentView != nil else {
+            return
+        }
+        if statusBarHidden {
+            setBarsHidden(false)
+        } else {
+            stopBarHiddenTimer()
+        }
+        // The bars stay while the pointer is on them.
+        guard !overBars else {
+            return
+        }
+        barsTimer = Timer(interval: 2.5) { [weak self] in
+            if self?.presentedViewController == nil {
+                self?.setBarsHidden(true)
+            }
         }
     }
 

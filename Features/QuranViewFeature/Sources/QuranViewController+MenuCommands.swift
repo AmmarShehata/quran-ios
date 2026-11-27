@@ -11,6 +11,13 @@ import UIx
 extension QuranViewController: QuranMenuCommands {
     // MARK: Internal
 
+    // On Mac nothing in the reader takes keyboard focus, so the reader takes first responder
+    // itself; otherwise menu bar commands never reach it. The controller, not QuranView, takes
+    // it because QuranView ignores taps while it is first responder.
+    override var canBecomeFirstResponder: Bool {
+        ProcessInfo.processInfo.isMacCatalystApp
+    }
+
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
         switch action {
         case #selector(showNextPage(_:)), #selector(showPreviousPage(_:)):
@@ -18,8 +25,6 @@ extension QuranViewController: QuranMenuCommands {
         case #selector(togglePlayback(_:)), #selector(stopPlayback(_:)),
              #selector(playNextVerse(_:)), #selector(playPreviousVerse(_:)):
             return !isTypingOrPresenting && interactor.canTogglePlayPause
-        case #selector(increaseTranslationFontSize(_:)), #selector(decreaseTranslationFontSize(_:)):
-            return !isTypingOrPresenting && interactor.quranMode == .translation
         case #selector(toggleTranslation(_:)):
             return !isTypingOrPresenting
         default:
@@ -44,14 +49,6 @@ extension QuranViewController: QuranMenuCommands {
 
     func toggleTranslation(_ sender: Any?) {
         interactor.toggleQuranMode()
-    }
-
-    func increaseTranslationFontSize(_ sender: Any?) {
-        interactor.changeTranslationFontSize(bigger: true)
-    }
-
-    func decreaseTranslationFontSize(_ sender: Any?) {
-        interactor.changeTranslationFontSize(bigger: false)
     }
 
     func togglePlayback(_ sender: Any?) {

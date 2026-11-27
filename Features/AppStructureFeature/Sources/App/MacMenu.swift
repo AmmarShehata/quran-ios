@@ -53,20 +53,6 @@ public enum MacMenu {
                 input: "t",
                 modifierFlags: .command
             ),
-            UIKeyCommand(
-                title: l("menu.mac.bigger-text"),
-                action: #selector(QuranMenuCommands.increaseTranslationFontSize(_:)),
-                input: "+",
-                modifierFlags: .command
-            ),
-            // ⌘= is ⌘+ without Shift on most keyboards.
-            alternate(#selector(QuranMenuCommands.increaseTranslationFontSize(_:)), input: "=", modifierFlags: .command),
-            UIKeyCommand(
-                title: l("menu.mac.smaller-text"),
-                action: #selector(QuranMenuCommands.decreaseTranslationFontSize(_:)),
-                input: "-",
-                modifierFlags: .command
-            ),
         ])
     }
 
@@ -132,8 +118,8 @@ public enum MacMenu {
     }
 
     /// A hidden extra shortcut for a visible command. Commands sharing an action need distinct property lists.
-    private static func alternate(_ action: Selector, input: String, modifierFlags: UIKeyModifierFlags = []) -> UIKeyCommand {
-        let command = UIKeyCommand(title: "", action: action, input: input, modifierFlags: modifierFlags, propertyList: input)
+    private static func alternate(_ action: Selector, input: String) -> UIKeyCommand {
+        let command = UIKeyCommand(title: "", action: action, input: input, modifierFlags: [], propertyList: input)
         command.attributes = .hidden
         return command
     }

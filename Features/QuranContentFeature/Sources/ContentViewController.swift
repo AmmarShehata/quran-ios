@@ -105,6 +105,12 @@ public final class ContentViewController: UIViewController, UIGestureRecognizerD
         // Long press gesture on verses to select
         view.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(onLongPress(_:))))
 
+        // On Mac a right-click opens the verse menu, as a long press does on touch screens.
+        // Mac delivers right-clicks to context menu interactions, not to tap gestures.
+        if ProcessInfo.processInfo.isMacCatalystApp {
+            view.addInteraction(UIContextMenuInteraction(delegate: self))
+        }
+
         // dismiss bars when view is panned
         let pan = UIPanGestureRecognizer(target: self, action: #selector(onViewPanned(_:)))
         pan.delegate = self
@@ -144,5 +150,21 @@ private struct PagesRootView: View {
     var body: some View {
         PagesView(viewModel: viewModel)
             .environment(\.verticalBarContent, verticalBarContent)
+    }
+}
+
+extension ContentViewController: UIContextMenuInteractionDelegate {
+    /// Opens the app's own verse menu at a right-click and shows no system menu.
+    public func contextMenuInteraction(
+        _ interaction: UIContextMenuInteraction,
+        configurationForMenuAtLocation location: CGPoint
+    ) -> UIContextMenuConfiguration? {
+        if let targetView = interaction.view,
+           let verse = verse(at: targetView.convert(location, to: targetView.window))
+        {
+            viewModel.onViewLongPressStarted(at: location, sourceView: targetView, verse: verse)
+            viewModel.onViewLongPressEnded()
+        }
+        return nil
     }
 }

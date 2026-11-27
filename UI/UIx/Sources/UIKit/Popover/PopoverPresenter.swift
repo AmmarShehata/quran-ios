@@ -75,6 +75,20 @@ extension UIViewController {
         animated: Bool = true,
         completion: (() -> Void)? = nil
     ) {
+        // Mac Catalyst crashes morphing a popover out of a bar button item, so point at its frame instead.
+        if ProcessInfo.processInfo.isMacCatalystApp, #available(iOS 17.0, *),
+           let view = viewIfLoaded, let frame = barButtonItem.frame(in: view)
+        {
+            presentPopover(
+                presented,
+                pointingTo: view,
+                at: frame,
+                permittedArrowDirections: permittedArrowDirections,
+                animated: animated,
+                completion: completion
+            )
+            return
+        }
         presentPopover(presented, permittedArrowDirections: permittedArrowDirections, animated: animated, completion: completion) {
             $0.barButtonItem = barButtonItem
         }

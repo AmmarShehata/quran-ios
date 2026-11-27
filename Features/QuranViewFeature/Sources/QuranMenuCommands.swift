@@ -15,8 +15,6 @@ public protocol QuranMenuCommands {
     func showNextPage(_ sender: Any?)
     func showPreviousPage(_ sender: Any?)
     func toggleTranslation(_ sender: Any?)
-    func increaseTranslationFontSize(_ sender: Any?)
-    func decreaseTranslationFontSize(_ sender: Any?)
     func togglePlayback(_ sender: Any?)
     func stopPlayback(_ sender: Any?)
     func playNextVerse(_ sender: Any?)
