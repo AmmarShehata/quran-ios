@@ -11,6 +11,10 @@ EXAMPLE_SDK ?= iphonesimulator
 EXAMPLE_DESTINATION ?= generic/platform=iOS
 EXAMPLE_BUNDLE_IDENTIFIER ?= com.quran.QuranEngineApp
 EXAMPLE_RESOURCES_DIR ?= Example/QuranEngineApp/Resources
+# Mac Catalyst build of the example app. Sync stays off: MobileSync ships no Mac Catalyst slice.
+EXAMPLE_MAC_DESTINATION ?= generic/platform=macOS,variant=Mac Catalyst
+EXAMPLE_MAC_APP_NAME ?= $(EXAMPLE_SCHEME)
+EXAMPLE_MAC_INSTALL_DIR ?= $(HOME)/Applications
 # simctl needs a concrete runtime version when locating the device to launch.
 LATEST_IOS_SIMULATOR_OS = $(shell xcrun simctl list runtimes | sed -nE 's/^iOS ([0-9.]+) .* - com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]+$$/\1/p' | sort -V | tail -n 1)
 EXAMPLE_NO_SYNC_SIMULATOR ?= iPhone 17e,$(LATEST_IOS_SIMULATOR_OS)
@@ -80,6 +84,7 @@ endef
 .PHONY: run-example-no-sync run-example-sync run-example-no-sync-whats-new run-example-sync-whats-new
 .PHONY: build-mobile-sync-spm build-sync-local-debug test-sync-local-debug
 .PHONY: build-example-sync-local-debug run-example-sync-local-debug
+.PHONY: build-example-mac-no-sync install-example-mac-no-sync
 .PHONY: clone-swiftformat build-swiftformat force-build-swiftformat clean-swiftformat format-lint format-autocorrect lint-no-kotlin-interop lint-system-symbols
 .PHONY: install-swiftlint build-for-analyzer swiftlint-analyzer
 .PHONY: preview test-preview-tools
@@ -135,6 +140,20 @@ run-example-sync: build-example-sync
 
 run-example-sync-local-debug: build-example-sync-local-debug
 	$(call run-example-app,$(EXAMPLE_SYNC_SIMULATOR),$(WITH_LOCAL_QURAN_SYNC_DERIVED_DATA),,$(LOCAL_SYNC_SIMULATOR_ENV))
+
+# Signed ad hoc ('Sign to Run Locally'), so it needs no Apple developer team.
+build-example-mac-no-sync:
+	$(WITHOUT_QURAN_SYNC) xcrun xcodebuild -derivedDataPath "$(WITHOUT_QURAN_SYNC_DERIVED_DATA)-mac" build -project $(EXAMPLE_PROJECT) -scheme $(EXAMPLE_SCHEME) -configuration Release -destination "$(EXAMPLE_MAC_DESTINATION)" CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= 2>&1 | xcbeautify --renderer github-actions
+
+install-example-mac-no-sync: build-example-mac-no-sync
+	@osascript -e 'quit app id "$(EXAMPLE_BUNDLE_IDENTIFIER)"' >/dev/null 2>&1 || true
+	mkdir -p "$(EXAMPLE_MAC_INSTALL_DIR)"
+	rm -rf "$(EXAMPLE_MAC_INSTALL_DIR)/$(EXAMPLE_MAC_APP_NAME).app"
+	ditto "$(WITHOUT_QURAN_SYNC_DERIVED_DATA)-mac/Build/Products/Release-maccatalyst/$(EXAMPLE_SCHEME).app" "$(EXAMPLE_MAC_INSTALL_DIR)/$(EXAMPLE_MAC_APP_NAME).app"
+	plutil -replace CFBundleName -string "$(EXAMPLE_MAC_APP_NAME)" "$(EXAMPLE_MAC_INSTALL_DIR)/$(EXAMPLE_MAC_APP_NAME).app/Contents/Info.plist"
+	plutil -replace CFBundleDisplayName -string "$(EXAMPLE_MAC_APP_NAME)" "$(EXAMPLE_MAC_INSTALL_DIR)/$(EXAMPLE_MAC_APP_NAME).app/Contents/Info.plist"
+	codesign --force --sign - --preserve-metadata=entitlements "$(EXAMPLE_MAC_INSTALL_DIR)/$(EXAMPLE_MAC_APP_NAME).app"
+	open "$(EXAMPLE_MAC_INSTALL_DIR)/$(EXAMPLE_MAC_APP_NAME).app"
 
 run-example-no-sync-whats-new: build-example-no-sync
 	$(call run-example-app,$(EXAMPLE_NO_SYNC_SIMULATOR),$(WITHOUT_QURAN_SYNC_DERIVED_DATA),$(WHATS_NEW_LAUNCH_ARGUMENTS))
