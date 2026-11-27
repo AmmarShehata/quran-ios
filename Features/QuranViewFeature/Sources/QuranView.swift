@@ -147,7 +147,7 @@ class QuranView: UIView, UIGestureRecognizerDelegate, UINavigationBarDelegate {
             return
         }
 
-        NoorAnimation.animate {
+        animateBarsVisibility(hiding: hidden) {
             if animateNavigationBar {
                 self.navigationBar.alpha = hidden ? 0 : 1
             }
@@ -321,6 +321,21 @@ class QuranView: UIView, UIGestureRecognizerDelegate, UINavigationBarDelegate {
         audioView?.alpha = 0
         audioView?.isUserInteractionEnabled = false
         audioView?.accessibilityElementsHidden = true
+    }
+
+    /// On Mac the bars fade out slowly once the pointer rests, like a video player's controls.
+    private func animateBarsVisibility(hiding: Bool, changes: @escaping () -> Void, completion: @escaping () -> Void) {
+        guard hiding, ProcessInfo.processInfo.isMacCatalystApp else {
+            NoorAnimation.animate(changes: changes, completion: completion)
+            return
+        }
+        UIView.animate(
+            withDuration: 0.5,
+            delay: 0,
+            options: [.beginFromCurrentState, .curveEaseInOut],
+            animations: changes,
+            completion: { _ in completion() }
+        )
     }
 
     private func prepareBarForVisibilityTransition(

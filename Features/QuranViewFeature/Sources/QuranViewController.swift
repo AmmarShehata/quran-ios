@@ -119,6 +119,7 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
         )
 
         setupContentStatus()
+        setUpScrollPaging()
         if #available(iOS 17.0, *) {
             var traits: [UITrait] = [UITraitVerticalSizeClass.self]
             if #available(iOS 27.1, *) {
@@ -258,6 +259,10 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
 
     func presentMoreMenu(_ viewController: UIViewController) {
         rail.presentPopover(viewController, from: .more, ownBarItem: moreNavigationButton)
+        // Mac popovers don't block their window, so the pages keep scrolling and turning behind the menu.
+        if ProcessInfo.processInfo.isMacCatalystApp, let pagesView = quranView?.contentView {
+            viewController.popoverPresentationController?.passthroughViews = [pagesView]
+        }
     }
 
     func presentTranslationsSelection(_ viewController: UIViewController) {
@@ -418,6 +423,8 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
     // MARK: - Navigation bars
 
     private var barsTimer: Timing.Timer?
+    /// The scroll gesture's starting scroll view, and whether it already turned a page.
+    var scrollPagingStart: (scrollView: UIScrollView?, turnedPage: Bool)?
 
     // MARK: - Navigation Bar
 
@@ -562,6 +569,8 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
     }
 
     private func updateTitle(_ pages: [Page]) {
+        // On Mac the bars float over the pages, whose own headers show this title.
+        let pages = ProcessInfo.processInfo.isMacCatalystApp ? [] : pages
         if pages.isEmpty {
             if #available(iOS 26.0, *) {
                 quranView?.navigationItem.attributedTitle = nil
