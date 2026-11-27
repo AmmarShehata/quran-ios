@@ -102,19 +102,62 @@ public final class ContentViewController: UIViewController, UIGestureRecognizerD
     // MARK: - Gestures
 
     private func setUpGesture() {
-        // Long press gesture on verses to select
-        view.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(onLongPress(_:))))
-
-        // On Mac a right-click opens the verse menu, as a long press does on touch screens.
-        // Mac delivers right-clicks to context menu interactions, not to tap gestures.
         if ProcessInfo.processInfo.isMacCatalystApp {
+            // On Mac a right-click opens the verse menu. Mac delivers right-clicks to context menu
+            // interactions, not to tap gestures.
             view.addInteraction(UIContextMenuInteraction(delegate: self))
+            // Dragging across verses selects them and double-clicking one plays it, so there's no long press.
+            let drag = UIPanGestureRecognizer(target: self, action: #selector(onVersesDragged(_:)))
+            drag.delegate = self
+            view.addGestureRecognizer(drag)
+            let doubleClick = UITapGestureRecognizer(target: self, action: #selector(onDoubleClick(_:)))
+            doubleClick.numberOfTapsRequired = 2
+            view.addGestureRecognizer(doubleClick)
+        } else {
+            // Long press gesture on verses to select
+            view.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(onLongPress(_:))))
         }
 
         // dismiss bars when view is panned
         let pan = UIPanGestureRecognizer(target: self, action: #selector(onViewPanned(_:)))
         pan.delegate = self
         view.addGestureRecognizer(pan)
+    }
+
+    /// Selects the verses from where the drag began to the one under the pointer, and opens the menu on release.
+    @objc
+    private func onVersesDragged(_ sender: UIPanGestureRecognizer) {
+        guard let targetView = sender.view else {
+            return
+        }
+        let point = sender.location(in: targetView)
+        switch sender.state {
+        case .began:
+            // The drag begins once the pointer has moved, so select from where the button went down.
+            let translation = sender.translation(in: targetView)
+            let start = CGPoint(x: point.x - translation.x, y: point.y - translation.y)
+            if let verse = verse(at: targetView.convert(start, to: targetView.window)) {
+                viewModel.onViewLongPressStarted(at: start, sourceView: targetView, verse: verse)
+            }
+        case .changed:
+            if let verse = verse(at: targetView.convert(point, to: targetView.window)) {
+                viewModel.onViewLongPressChanged(to: point, verse: verse)
+            }
+        case .ended:
+            viewModel.onViewLongPressEnded()
+        default:
+            viewModel.onViewLongPressCancelled()
+        }
+    }
+
+    @objc
+    private func onDoubleClick(_ sender: UITapGestureRecognizer) {
+        guard let targetView = sender.view,
+              let verse = verse(at: targetView.convert(sender.location(in: targetView), to: targetView.window))
+        else {
+            return
+        }
+        viewModel.onVerseDoubleClicked(verse)
     }
 
     @objc

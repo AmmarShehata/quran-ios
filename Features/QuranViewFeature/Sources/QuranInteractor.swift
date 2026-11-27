@@ -280,6 +280,11 @@ final class QuranInteractor: WordPointerListener, ContentListener, NoteEditorLis
 
     // MARK: - Ayah Menu
 
+    /// Plays like the verse menu's Play, restarting from this verse if audio is already playing.
+    func playFromVerse(_ verse: AyahNumber) {
+        playAudio(verse, to: nil, repeatVerses: false)
+    }
+
     func playAudio(_ from: AyahNumber, to: AyahNumber?, repeatVerses: Bool) {
         Task { @MainActor in // TODO: remove
             audioBanner?.play(from: from, to: to, repeatVerses: repeatVerses)

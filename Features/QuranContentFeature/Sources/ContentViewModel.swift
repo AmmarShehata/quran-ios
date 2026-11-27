@@ -28,6 +28,7 @@ public protocol ContentListener: AnyObject {
     func userWillBeginDragScroll()
     func contentViewDidChangeVisiblePage()
     func presentAyahMenu(in sourceView: UIView, at point: CGPoint, verses: [AyahNumber])
+    func playFromVerse(_ verse: AyahNumber)
     #if QURAN_SYNC
     func presentReadingBookmarkMenu(for page: Page, in sourceView: UIView, at rect: CGRect)
     #endif
@@ -206,6 +207,10 @@ public final class ContentViewModel: ObservableObject {
 
     func onViewLongPressCancelled() {
         longPressData = nil
+    }
+
+    func onVerseDoubleClicked(_ verse: AyahNumber) {
+        listener?.playFromVerse(verse)
     }
 
     func onUserWillBeginDragScroll() {
