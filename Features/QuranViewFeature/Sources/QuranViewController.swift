@@ -119,7 +119,6 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
         )
 
         setupContentStatus()
-        setUpScrollPaging()
         if #available(iOS 17.0, *) {
             var traits: [UITrait] = [UITraitVerticalSizeClass.self]
             if #available(iOS 27.1, *) {
@@ -423,8 +422,6 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
     // MARK: - Navigation bars
 
     private var barsTimer: Timing.Timer?
-    /// The scroll gesture's starting scroll view, and whether it already turned a page.
-    var scrollPagingStart: (scrollView: UIScrollView?, turnedPage: Bool)?
 
     // MARK: - Navigation Bar
 
