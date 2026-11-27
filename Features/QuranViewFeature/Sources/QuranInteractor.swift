@@ -256,7 +256,10 @@ final class QuranInteractor: WordPointerListener, ContentListener, NoteEditorLis
             showFontSize: quranMode == .translation,
             showArabicFontSize: contentStatePreferences.showArabicInTranslation
         )
-        presenter?.present(viewController, animated: true)
+        // Present from the window's root like the More menu does; presented from the reader, the
+        // sheet is invisible on Mac.
+        let root = presenter?.view.window?.rootViewController
+        root?.deepPresentedViewController().present(viewController, animated: true)
     }
 
     func onQuranModeUpdated() {
