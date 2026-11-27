@@ -120,6 +120,7 @@ class QuranView: UIView, UIGestureRecognizerDelegate, UINavigationBarDelegate {
         let audioBarStateChanged = audioBarHidden != hidden
         navigationBarHidden = hidden
         audioBarHidden = hidden
+        pointerInteraction?.invalidate()
         guard !showsControlsInSystemBars else {
             // The bars show again from this state when the controls leave the system bars.
             completion?()
@@ -213,6 +214,7 @@ class QuranView: UIView, UIGestureRecognizerDelegate, UINavigationBarDelegate {
     // MARK: Private
 
     private let tapGesture = UITapGestureRecognizer()
+    private var pointerInteraction: UIPointerInteraction?
     private var lastPointerLocation: CGPoint?
     private var audioView: UIView?
     private var navigationBarHidden = false
@@ -372,6 +374,9 @@ class QuranView: UIView, UIGestureRecognizerDelegate, UINavigationBarDelegate {
         addGestureRecognizer(tapGesture)
         if ProcessInfo.processInfo.isMacCatalystApp {
             addGestureRecognizer(UIHoverGestureRecognizer(target: self, action: #selector(onPointerHovered(_:))))
+            let pointerInteraction = UIPointerInteraction(delegate: self)
+            addInteraction(pointerInteraction)
+            self.pointerInteraction = pointerInteraction
         }
 
         // navigation bar
@@ -380,5 +385,12 @@ class QuranView: UIView, UIGestureRecognizerDelegate, UINavigationBarDelegate {
         safeAreaLayoutGuide.topAnchor.constraint(equalTo: navigationBar.topAnchor).isActive = true
         navigationBar.pushItem(navigationItem, animated: false)
         navigationBar.delegate = self
+    }
+}
+
+/// On Mac the cursor hides with the bars, like a video player, and returns when the pointer moves.
+extension QuranView: UIPointerInteractionDelegate {
+    func pointerInteraction(_ interaction: UIPointerInteraction, styleFor region: UIPointerRegion) -> UIPointerStyle? {
+        navigationBarHidden ? .hidden() : nil
     }
 }
