@@ -60,6 +60,11 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
     override func viewDidLoad() {
         super.viewDidLoad()
         delegate = self
+        #if targetEnvironment(macCatalyst)
+        if #available(macCatalyst 18.0, *) {
+            mode = .tabSidebar
+        }
+        #endif
         updateCrashContext(selectedIndex: selectedIndex)
     }
 

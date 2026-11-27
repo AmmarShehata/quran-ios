@@ -142,7 +142,7 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
         // Before the bars update, so the previous screen's bar doesn't hide and come back as the rail.
         rail.update()
         rail.applyVisibility(animated: animated)
-        setOuterTabBarHiddenForIOS26(true, animated: animated)
+        setOuterTabBarHidden(true, animated: animated)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -152,7 +152,7 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
         if rail.isActive {
             navigationController?.setToolbarHidden(true, animated: animated)
         }
-        setOuterTabBarHiddenForIOS26(false, animated: animated)
+        setOuterTabBarHidden(false, animated: animated)
         decidesStatusBar = false
         updateContentVerticalBarContent()
     }
@@ -470,7 +470,13 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
         barsTimer = nil
     }
 
-    private func setOuterTabBarHiddenForIOS26(_ hidden: Bool, animated: Bool) {
+    private func setOuterTabBarHidden(_ hidden: Bool, animated: Bool) {
+        #if targetEnvironment(macCatalyst)
+        // The Mac sidebar floats over the Quran pages, so it hides while reading.
+        if #available(macCatalyst 18.0, *) {
+            tabBarController?.sidebar.isHidden = hidden
+        }
+        #endif
         // On iPadOS 26, UIKit can leave the top tab bar visible despite hidesBottomBarWhenPushed.
         // Explicitly hiding the active tab bar works around that UIKit regression.
         guard #available(iOS 26.0, *) else { return }
