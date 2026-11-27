@@ -50,8 +50,8 @@ struct MoreMenuThemeSettingsMenuItem: View {
 
     var body: some View {
         Button {
-            // capture the window before dismissing
-            let window = viewController?.view.window
+            // Capture the reader's window before dismissing. On Mac the menu has a window of its own.
+            let window = viewController?.presentingViewController?.view.window
             navigator?.dismiss {
                 let controller = themeSettingsController(showFontSize: showFontSize, showArabicFontSize: showArabicFontSize)
                 let parentVC = window?.rootViewController?.deepPresentedViewController()
