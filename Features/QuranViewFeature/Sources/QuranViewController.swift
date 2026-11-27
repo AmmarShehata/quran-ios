@@ -208,7 +208,7 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
         guard interactor.contentStatus == nil, quranView.contentView != nil else {
             return
         }
-        interactor.hoverVerse(at: overBars ? nil : point)
+        interactor.pointerMoved(to: overBars ? nil : point)
         if statusBarHidden {
             setBarsHidden(false)
         } else {

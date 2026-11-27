@@ -69,11 +69,45 @@ public final class WordPointerViewController: UIViewController {
     // MARK: - Actions
 
     public func hideWordPointer(completion: @escaping () -> Void) {
+        if isMac {
+            pointWord(at: nil)
+            completion()
+            return
+        }
         animateOut(completion: completion)
     }
 
     public func showWordPointer(referenceView: UIView) {
+        // On Mac the cursor is the pointer, so there's nothing to drag and nothing to catch clicks.
+        if isMac {
+            pointer.isHidden = true
+            (view as? ByPassTouchesView)?.catchTouchesView = nil
+            view.isHidden = false
+            return
+        }
         animateIn(referenceView: referenceView)
+    }
+
+    /// Shows the translation of the word at `point`, in window coordinates, as the Mac cursor moves.
+    /// `nil`, or a point off any word, hides it.
+    public func pointWord(at point: CGPoint?) {
+        panningTask?.cancel()
+        guard let point else {
+            hideWordPopover()
+            viewModel.unhighlightWord()
+            return
+        }
+        panningTask = Task {
+            let localPoint = view.convert(point, from: nil)
+            switch await viewModel.viewPanned(to: point) {
+            case .none:
+                break
+            case .hidePopover:
+                hideWordPopover()
+            case .showPopover(let text):
+                showWordPopover(text: text, at: localPoint)
+            }
+        }
     }
 
     // MARK: - Layout
@@ -111,7 +145,9 @@ public final class WordPointerViewController: UIViewController {
 
     func showWordPopover(text: String, at point: CGPoint) {
         let isUpward = lookingUpward(point)
-        let newPoint = CGPoint(x: point.x, y: point.y + (isUpward ? 70 : -70))
+        // A finger covers the word, so the bubble keeps clear of it; a cursor doesn't.
+        let offset: CGFloat = isMac ? 25 : 70
+        let newPoint = CGPoint(x: point.x, y: point.y + (isUpward ? offset : -offset))
         let action = PopoverAction(image: nil, title: text, handler: nil)
         popover.backgroundColor = view.tintColor
         popover.show(to: newPoint, isUpward: isUpward, with: [action])
@@ -130,6 +166,7 @@ public final class WordPointerViewController: UIViewController {
     }
 
     private let viewModel: WordPointerViewModel
+    private let isMac = ProcessInfo.processInfo.isMacCatalystApp
 
     // For word translation
     private lazy var popover: PopoverView = {
