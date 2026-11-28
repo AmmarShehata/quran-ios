@@ -130,15 +130,18 @@ public struct NoorListItem: View {
 
     public var body: some View {
         if action != nil {
-            if hasActionableAccessory {
-                // Use Tap gesture since tapping accessory button will also trigger the whole cell selection.
-                content
-                    .onTapGesture(perform: performAction)
-            } else {
-                Button(action: performAction) {
+            Group {
+                if hasActionableAccessory {
+                    // Use Tap gesture since tapping accessory button will also trigger the whole cell selection.
                     content
+                        .onTapGesture(perform: performAction)
+                } else {
+                    Button(action: performAction) {
+                        content
+                    }
                 }
             }
+            .macHoverListRow()
         } else {
             content
         }

@@ -13,6 +13,22 @@ extension View {
     public func macHoverHighlight(in shape: some Shape) -> some View {
         modifier(MacHoverHighlight(shape: shape))
     }
+
+    /// On Mac, fills the list row with the hovered menu row's grey while the pointer is over it.
+    public func macHoverListRow() -> some View {
+        modifier(MacHoverListRow())
+    }
+}
+
+private struct MacHoverListRow: ViewModifier {
+    @State private var isHovered = false
+
+    func body(content: Content) -> some View {
+        content
+            // nil keeps the list's own row background.
+            .listRowBackground(isHovered ? Color.systemFill : nil)
+            .onHover { isHovered = ProcessInfo.processInfo.isMacCatalystApp && $0 }
+    }
 }
 
 private struct MacHoverHighlight<S: Shape>: ViewModifier {
