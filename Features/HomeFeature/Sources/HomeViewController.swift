@@ -56,7 +56,13 @@ final class HomeViewController: UIHostingController<HomeView> {
         segmentedControl.insertSegment(withTitle: lAndroid("quran_juz2"), at: 1, animated: false)
         segmentedControl.selectedSegmentIndex = viewModel.type.rawValue
         segmentedControl.addTarget(self, action: #selector(segmentChanged), for: .valueChanged)
-        navigationItem.titleView = segmentedControl
+        // The Mac title bar shows no title view, so the switch sits in the middle of the toolbar.
+        if traitCollection.userInterfaceIdiom == .mac, #available(iOS 16.0, *) {
+            navigationItem.style = .browser
+            navigationItem.centerItemGroups = [UIBarButtonItem(customView: segmentedControl).creatingFixedGroup()]
+        } else {
+            navigationItem.titleView = segmentedControl
+        }
         padSegments()
         segmentChanged()
     }

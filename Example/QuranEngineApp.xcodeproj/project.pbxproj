@@ -371,7 +371,7 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SUPPORTS_MACCATALYST = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = "1,2,6";
 			};
 			name = Debug;
 		};
@@ -403,7 +403,7 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "QuranEngineApp/Classes/QuranEngineApp-Bridging-Header.h";
 				SUPPORTS_MACCATALYST = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = "1,2,6";
 			};
 			name = Release;
 		};

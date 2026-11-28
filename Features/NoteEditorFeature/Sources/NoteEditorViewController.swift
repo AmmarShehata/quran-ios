@@ -28,7 +28,7 @@ final class NoteEditorViewController: BaseViewController, UIAdaptivePresentation
     // MARK: Internal
 
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
-        traitCollection.userInterfaceIdiom == .pad ? .all : .portrait
+        traitCollection.userInterfaceIdiom == .phone ? .portrait : .all
     }
 
     override func viewDidLoad() {

@@ -24,7 +24,7 @@ final class ReciterListViewController: UIHostingController<ReciterListView>, Sta
     // MARK: Internal
 
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
-        traitCollection.userInterfaceIdiom == .pad ? .all : .portrait
+        traitCollection.userInterfaceIdiom == .phone ? .portrait : .all
     }
 
     override func viewIsAppearing(_ animated: Bool) {
