@@ -31,6 +31,7 @@ public struct ProminentRoundedButton: View {
                     RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                         .fill(Color.accentColor)
                 )
+                .macHoverHighlight(in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         }
         .buttonStyle(.plain)
     }

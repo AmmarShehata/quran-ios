@@ -119,6 +119,7 @@ public struct HighlightColorPicker: View {
                 }
             }
             .frame(width: circleLength, height: circleLength)
+            .macHoverHighlight(in: Circle())
             .minimumTouchTarget()
         }
         .buttonStyle(.plain)

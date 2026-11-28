@@ -23,6 +23,7 @@ public struct AccentCapsuleButton: View {
                 .padding(.horizontal, horizontalPadding)
                 .padding(.vertical, verticalPadding)
                 .background(Color.accentColor, in: Capsule())
+                .macHoverHighlight(in: Capsule())
         }
         .buttonStyle(.plain)
     }

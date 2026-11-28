@@ -105,6 +105,7 @@ struct ReadingDetails<Value: Hashable, ImageView: View>: View {
                         )
                     )
             )
+            .macHoverHighlight(in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         }
         .buttonStyle(.plain)
     }

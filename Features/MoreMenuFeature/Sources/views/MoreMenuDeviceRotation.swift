@@ -51,6 +51,7 @@ private struct DeviceRotation: View {
                 .padding()
                 .frame(minWidth: 0, maxWidth: .infinity)
                 .contentShape(Rectangle())
+                .macHoverHighlight(in: Rectangle())
         }
         // Plain style already dims the disabled (current orientation) button.
         .buttonStyle(.plain)

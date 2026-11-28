@@ -15,6 +15,7 @@ struct AudioControlLabel<Content: View>: View {
     var body: some View {
         content
             .minimumTouchTarget()
+            .macHoverHighlight(in: Circle())
     }
 }
 

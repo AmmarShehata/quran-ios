@@ -128,6 +128,7 @@ public struct TipCard: View {
                 .foregroundStyle(Color.secondaryLabel)
                 .frame(width: dismissSize, height: dismissSize)
                 .background(Color.systemGray5, in: Circle())
+                .macHoverHighlight(in: Circle())
                 .frame(minWidth: dismissTargetSize, minHeight: dismissTargetSize)
                 .contentShape(Rectangle())
         }

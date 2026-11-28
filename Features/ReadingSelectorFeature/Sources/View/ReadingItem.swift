@@ -42,6 +42,7 @@ struct ReadingItem<Value: Hashable, ImageView: View>: View {
                 }
                 .padding()
                 .background(background)
+                .macHoverHighlight(in: backgroundRectangle)
                 .padding()
 
                 checkmarkView

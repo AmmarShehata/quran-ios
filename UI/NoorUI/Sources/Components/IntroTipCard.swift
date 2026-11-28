@@ -52,6 +52,7 @@ public struct IntroTipCard: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Color.secondaryLabel)
                 .frame(width: closeButtonSize, height: closeButtonSize)
+                .macHoverHighlight(in: Circle())
                 .frame(width: closeButtonHitSize, height: closeButtonHitSize)
                 .contentShape(Rectangle())
         }

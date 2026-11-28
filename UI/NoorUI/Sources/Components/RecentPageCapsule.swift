@@ -31,6 +31,7 @@ struct RecentPageCapsule: View {
             .padding(inset)
             .padding(.trailing, spacing)
             .background(Color(uiColor: .tertiarySystemGroupedBackground), in: Capsule())
+            .macHoverHighlight(in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
