@@ -285,7 +285,15 @@ public struct PrimaryActionToolbarItem: ToolbarContent {
 
     public var body: some ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
-            if #available(iOS 26, *) {
+            if UIDevice.current.userInterfaceIdiom == .mac {
+                // A Mac sheet's primary action is its default button: accent-filled, triggered by Return.
+                Button(action: action) {
+                    image.image
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+                .accessibilityLabel(accessibilityLabel)
+            } else if #available(iOS 26, *) {
                 // Liquid Glass draws the primary action as tinted glass, like Done.
                 Button(action: action) {
                     image.image

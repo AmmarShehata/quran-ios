@@ -77,6 +77,8 @@ public struct AudioBannerViewUI: View {
             }
         }
         .font(.title2)
+        // Borderless is the default elsewhere; the Mac look would draw a bezel around each button.
+        .buttonStyle(.borderless)
         .frame(maxWidth: maxWidth)
         .audioBannerBackground()
     }
