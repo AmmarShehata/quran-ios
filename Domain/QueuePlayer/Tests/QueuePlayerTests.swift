@@ -58,9 +58,15 @@ final class QueuePlayerTests: XCTestCase {
     func test_durationLoaded_reportsEachPlayingFilesDuration() async throws {
         let request = try makeGappedRequest(durations: [0.1, 0.15])
 
+        // Paused at once, so neither file plays to its end, which would end the frame (and supersede
+        // or stop its player) before a slow duration load reports.
         player.play(request: request, rate: 1)
+        player.pause()
+        await fulfillment(of: [actions.firstDurationLoaded], timeout: 5)
+        player.stepForward()
+        player.pause()
 
-        await fulfillment(of: [actions.playbackEnded], timeout: 5)
+        await fulfillment(of: [actions.secondDurationLoaded], timeout: 5)
         XCTAssertEqual(actions.durationsLoaded.count, 2)
         XCTAssertEqual(actions.durationsLoaded[0], 0.1, accuracy: 0.01)
         XCTAssertEqual(actions.durationsLoaded[1], 0.15, accuracy: 0.01)
@@ -415,6 +421,7 @@ private final class QueuePlayerActionsSpy {
 
     let playbackEnded = XCTestExpectation(description: "Playback ended")
     let firstDurationLoaded = XCTestExpectation(description: "First duration loaded")
+    let secondDurationLoaded = XCTestExpectation(description: "Second duration loaded")
     private(set) var events: [Event] = []
     private(set) var durationsLoaded: [TimeInterval] = []
     /// The duration each `audioFrameChanged` carried, in order.
@@ -439,8 +446,10 @@ private final class QueuePlayerActionsSpy {
             },
             durationLoaded: { [weak self] in
                 self?.durationsLoaded.append($0)
-                if self?.durationsLoaded.count == 1 {
-                    self?.firstDurationLoaded.fulfill()
+                switch self?.durationsLoaded.count {
+                case 1: self?.firstDurationLoaded.fulfill()
+                case 2: self?.secondDurationLoaded.fulfill()
+                default: break
                 }
             }
         )
