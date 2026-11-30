@@ -58,6 +58,7 @@ struct AppWhatsNewView: View {
                 .padding(.vertical, actionVerticalPadding)
                 .background(Color.accentColor)
                 .clipShape(RoundedRectangle(cornerRadius: actionCornerRadius, style: .continuous))
+                .macHoverHighlight(in: RoundedRectangle(cornerRadius: actionCornerRadius, style: .continuous))
         }
         .buttonStyle(.plain)
         .padding(.top, actionTopPadding)

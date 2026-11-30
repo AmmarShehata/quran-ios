@@ -52,6 +52,7 @@ public struct QuranVerseNumber: View {
                 onTapped(CGPoint(x: capsuleFrame.midX, y: capsuleFrame.midY))
             } label: {
                 capsule
+                    .macHoverHighlight(in: Capsule())
                     .onGlobalFrameChanged { capsuleFrame = $0 }
                     .minimumTouchTarget()
             }

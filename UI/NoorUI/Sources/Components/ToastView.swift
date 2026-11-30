@@ -103,6 +103,7 @@ struct ToastView: View {
                 .padding(.horizontal, actionHorizontalPadding)
                 .padding(.vertical, actionVerticalPadding)
                 .background(Color.accentColor, in: Capsule())
+                .macHoverHighlight(in: Capsule())
         case .quranID:
             QuranIDButtonLabel(action.title, size: .compact)
         }

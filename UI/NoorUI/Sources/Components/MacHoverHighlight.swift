@@ -34,11 +34,13 @@ private struct MacHoverListRow: ViewModifier {
 private struct MacHoverHighlight<S: Shape>: ViewModifier {
     let shape: S
     @State private var isHovered = false
+    @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
         content
             .overlay {
-                shape.fill(isHovered ? Color.systemFill : .clear)
+                // A disabled button doesn't react.
+                shape.fill(isHovered && isEnabled ? Color.systemFill : .clear)
                     .allowsHitTesting(false)
             }
             .onHover { isHovered = ProcessInfo.processInfo.isMacCatalystApp && $0 }

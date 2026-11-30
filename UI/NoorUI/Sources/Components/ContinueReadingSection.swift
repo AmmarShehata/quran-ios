@@ -152,6 +152,7 @@ public struct ContinueReadingSection: View {
                 .minimumTouchTarget()
                 .animation(nil, value: bookmarksExpanded)
             }
+            .macHoverListRow()
             .listRowInsets(EdgeInsets())
             .listRowSeparator(.hidden, edges: .bottom)
             .accessibilityIdentifier("home.readingBookmarks.expand")

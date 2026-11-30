@@ -187,6 +187,7 @@ struct QuranComAccountCard: View {
                 .padding(.horizontal, buttonHorizontalPadding)
                 .padding(.vertical, buttonVerticalPadding)
                 .background(Color.accentColor.opacity(0.1), in: Capsule())
+                .macHoverHighlight(in: Capsule())
         }
         .buttonStyle(.plain)
         .disabled(!status.button.isEnabled)
@@ -225,6 +226,7 @@ struct QuranComAccountCard: View {
             .padding(.horizontal, headerSpacing)
             .padding(.vertical, rowVerticalPadding)
             .background(Color.cautionBackground, in: RoundedRectangle(cornerRadius: reviewCornerRadius, style: .continuous))
+            .macHoverHighlight(in: RoundedRectangle(cornerRadius: reviewCornerRadius, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

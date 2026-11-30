@@ -5,6 +5,7 @@
 //  Created by Mohamed Afifi on 2026-09-29.
 //
 
+import NoorUI
 import SwiftUI
 import UIKit
 import UIx
@@ -49,6 +50,7 @@ struct NightfallPrimaryButton: View {
                 .padding(.vertical, verticalPadding)
                 .frame(maxWidth: .infinity, minHeight: minHeight)
                 .background(NightfallPalette.gold, in: Capsule())
+                .macHoverHighlight(in: Capsule())
         }
         .buttonStyle(.plain)
     }
