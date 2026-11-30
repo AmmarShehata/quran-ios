@@ -40,14 +40,36 @@ private struct PageGeometryActionsPreferenceKey: PreferenceKey {
     }
 }
 
+/// Whether a page is on screen. A page the pager removed can keep its actions, with its last frame,
+/// in the collected preference, so its actions check this before answering.
+@MainActor
+private final class PageVisibility {
+    var isVisible = false
+}
+
+extension PageGeometryActions {
+    @MainActor
+    fileprivate func onlyWhileVisible(_ visibility: PageVisibility) -> PageGeometryActions {
+        PageGeometryActions(
+            id: id,
+            word: { visibility.isVisible ? word($0) : nil },
+            verse: { visibility.isVisible ? verse($0) : nil },
+            wordFrame: { visibility.isVisible ? wordFrame($0) : nil }
+        )
+    }
+}
+
 @MainActor
 private struct PageGeometryActionsViewModifier: ViewModifier {
     let actions: PageGeometryActions
     @State private var frame: CGRect = .zero
+    @State private var visibility = PageVisibility()
 
     func body(content: Content) -> some View {
         content
-            .preference(key: PageGeometryActionsPreferenceKey.self, value: [actions])
+            .preference(key: PageGeometryActionsPreferenceKey.self, value: [actions.onlyWhileVisible(visibility)])
+            .onAppear { visibility.isVisible = true }
+            .onDisappear { visibility.isVisible = false }
             .onGlobalFrameChanged {
                 frame = $0
             }

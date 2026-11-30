@@ -816,7 +816,7 @@ private func featuresTargets() -> [[Target]] {
             "SystemDependenciesFake",
         ] + mobileSyncTargetDependencies + mobileSyncTestSupportDependencies),
 
-        target(type, name: "QuranPagesFeature", hasTests: false, dependencies: [
+        target(type, name: "QuranPagesFeature", dependencies: [
             "NoorUI",
             "QuranKit",
             "Caching",
