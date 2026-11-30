@@ -71,22 +71,16 @@ public enum MacMenu {
         title: l("menu.mac.go"),
         identifier: UIMenu.Identifier("com.quran.menu.go"),
         children: [
-            UIKeyCommand(
-                title: l("menu.mac.next-page"),
-                action: #selector(QuranMenuCommands.showNextPage(_:)),
-                input: UIKeyCommand.inputLeftArrow,
-                modifierFlags: []
-            ),
-            UIKeyCommand(
+            pageTurn(#selector(QuranMenuCommands.showNextPage(_:)), title: l("menu.mac.next-page"), input: UIKeyCommand.inputLeftArrow),
+            pageTurn(
+                #selector(QuranMenuCommands.showPreviousPage(_:)),
                 title: l("menu.mac.previous-page"),
-                action: #selector(QuranMenuCommands.showPreviousPage(_:)),
-                input: UIKeyCommand.inputRightArrow,
-                modifierFlags: []
+                input: UIKeyCommand.inputRightArrow
             ),
-            alternate(#selector(QuranMenuCommands.showNextPage(_:)), input: UIKeyCommand.inputDownArrow),
-            alternate(#selector(QuranMenuCommands.showNextPage(_:)), input: UIKeyCommand.inputPageDown),
-            alternate(#selector(QuranMenuCommands.showPreviousPage(_:)), input: UIKeyCommand.inputUpArrow),
-            alternate(#selector(QuranMenuCommands.showPreviousPage(_:)), input: UIKeyCommand.inputPageUp),
+            hiddenPageTurn(#selector(QuranMenuCommands.showNextPage(_:)), input: UIKeyCommand.inputDownArrow),
+            hiddenPageTurn(#selector(QuranMenuCommands.showNextPage(_:)), input: UIKeyCommand.inputPageDown),
+            hiddenPageTurn(#selector(QuranMenuCommands.showPreviousPage(_:)), input: UIKeyCommand.inputUpArrow),
+            hiddenPageTurn(#selector(QuranMenuCommands.showPreviousPage(_:)), input: UIKeyCommand.inputPageUp),
             UIMenu(options: .displayInline, children: [
                 UIKeyCommand(
                     title: l("menu_search", table: .android),
@@ -127,9 +121,18 @@ public enum MacMenu {
         ])
     }
 
-    /// A hidden extra shortcut for a visible command. Commands sharing an action need distinct property lists.
-    private static func alternate(_ action: Selector, input: String) -> UIKeyCommand {
-        let command = UIKeyCommand(title: "", action: action, input: input, modifierFlags: [], propertyList: input)
+    /// A page-turning key. Commands sharing an action need distinct property lists.
+    /// It wins over keyboard focus, so the arrows still turn pages while a popover over the reader,
+    /// such as the More menu, is key; the reader turns it off while text takes the keys.
+    private static func pageTurn(_ action: Selector, title: String, input: String) -> UIKeyCommand {
+        let command = UIKeyCommand(title: title, action: action, input: input, modifierFlags: [], propertyList: input)
+        command.wantsPriorityOverSystemBehavior = true
+        return command
+    }
+
+    /// A hidden extra page-turning key for a visible command.
+    private static func hiddenPageTurn(_ action: Selector, input: String) -> UIKeyCommand {
+        let command = pageTurn(action, title: "", input: input)
         command.attributes = .hidden
         return command
     }

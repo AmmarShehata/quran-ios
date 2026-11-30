@@ -92,9 +92,16 @@ extension QuranViewController: QuranMenuCommands {
 
     // MARK: Private
 
-    /// Text fields and presented screens keep their keys, so arrows and space still edit text.
+    /// Text fields and full screens over the reader keep their keys, so arrows and space still edit text.
+    /// A popover such as the More menu leaves the pages usable unless something in it takes typing.
     private var isTypingOrPresenting: Bool {
-        presentedViewController != nil || view.findFirstResponder() is UITextInput
+        if view.findFirstResponder() is UITextInput {
+            return true
+        }
+        guard let presented = presentedViewController else {
+            return false
+        }
+        return presented.modalPresentationStyle != .popover || presented.view.findFirstResponder() is UITextInput
     }
 
     /// Up and down scroll a translation page, so they turn pages only in the Quran mushaf.
