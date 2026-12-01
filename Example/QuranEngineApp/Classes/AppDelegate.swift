@@ -52,7 +52,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // MARK: UISceneSession Lifecycle
 
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        UISceneConfiguration(name: MainSceneGuard.configurationName, sessionRole: connectingSceneSession.role)
+        let isSettings = SettingsScene.isSettingsRequest(activityTypes: options.userActivities.map(\.activityType))
+        let name = isSettings ? SettingsScene.configurationName : MainSceneGuard.configurationName
+        return UISceneConfiguration(name: name, sessionRole: connectingSceneSession.role)
     }
 
     func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {

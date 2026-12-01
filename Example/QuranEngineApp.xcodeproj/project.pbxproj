@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		D975EDC62A4791D6009DE942 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D975EDC52A4791D6009DE942 /* AppDelegate.swift */; };
 		D975EDC82A4791D6009DE942 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D975EDC72A4791D6009DE942 /* SceneDelegate.swift */; };
+		5E77100A2EC0000100A1B2C3 /* SettingsSceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E77100B2EC0000100A1B2C3 /* SettingsSceneDelegate.swift */; };
 		D975EDCF2A4791D7009DE942 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D975EDCE2A4791D7009DE942 /* Assets.xcassets */; };
 		D9A1C0DE2E8F000100000021 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D9A1C0DE2E8F000100000011 /* AppIcon.icon */; };
 		D9A1C0DE2E8F000100000022 /* AppIcon-Graphite.icon in Resources */ = {isa = PBXBuildFile; fileRef = D9A1C0DE2E8F000100000012 /* AppIcon-Graphite.icon */; };
@@ -26,6 +27,7 @@
 		D975EDC22A4791D6009DE942 /* QuranEngineApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuranEngineApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D975EDC52A4791D6009DE942 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		D975EDC72A4791D6009DE942 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		5E77100B2EC0000100A1B2C3 /* SettingsSceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSceneDelegate.swift; sourceTree = "<group>"; };
 		D975EDCE2A4791D7009DE942 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D9A1C0DE2E8F000100000011 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		D9A1C0DE2E8F000100000012 /* AppIcon-Graphite.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = "AppIcon-Graphite.icon"; sourceTree = "<group>"; };
@@ -85,6 +87,7 @@
 			children = (
 				D975EDC52A4791D6009DE942 /* AppDelegate.swift */,
 				D975EDC72A4791D6009DE942 /* SceneDelegate.swift */,
+				5E77100B2EC0000100A1B2C3 /* SettingsSceneDelegate.swift */,
 				D975EDE42A47960D009DE942 /* Container.swift */,
 				D9A1C0DE2E8F000100000001 /* AppIconCatalog+Example.swift */,
 				D975EDE62A4796AA009DE942 /* Analytics.swift */,
@@ -203,6 +206,7 @@
 				D9A1C0DE2E8F000100000002 /* AppIconCatalog+Example.swift in Sources */,
 				D975EDE72A4796AA009DE942 /* Analytics.swift in Sources */,
 				D975EDC82A4791D6009DE942 /* SceneDelegate.swift in Sources */,
+				5E77100A2EC0000100A1B2C3 /* SettingsSceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
