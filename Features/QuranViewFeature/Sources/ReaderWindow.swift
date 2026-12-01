@@ -14,6 +14,7 @@ struct ReaderWindow: Equatable {
     let size: CGSize
     let isRegularWidthAndHeight: Bool
     let isPhone: Bool
+    let isMac: Bool
 }
 
 /// The More menu controls that depend on the reader's window.
@@ -26,8 +27,9 @@ struct MoreMenuWindowOptions: Equatable {
         let isRegularWidthAndHeight = window?.isRegularWidthAndHeight ?? false
         twoPages = hasRoomForTwoPages ? .conditional : .alwaysOff
         // An unfolded iPhone Duo resizes instead of rotating, so the rotate buttons would do nothing.
-        // iPad rotates, so it keeps them.
-        orientation = isRegularWidthAndHeight && window?.isPhone == true ? .alwaysOff : .conditional
+        // iPad rotates, so it keeps them. A Mac window doesn't rotate.
+        let isMac = window?.isMac ?? false
+        orientation = isMac || (isRegularWidthAndHeight && window?.isPhone == true) ? .alwaysOff : .conditional
     }
 
     // MARK: Internal

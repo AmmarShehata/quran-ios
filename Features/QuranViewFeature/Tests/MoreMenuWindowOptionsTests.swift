@@ -14,7 +14,7 @@ final class MoreMenuWindowOptionsTests: XCTestCase {
 
     func test_iPadLandscape_offersTwoPagesAndKeepsRotation() {
         assertOptions(
-            for: ReaderWindow(size: CGSize(width: 1194, height: 834), isRegularWidthAndHeight: true, isPhone: false),
+            for: ReaderWindow(size: CGSize(width: 1194, height: 834), isRegularWidthAndHeight: true, isPhone: false, isMac: false),
             twoPages: .conditional,
             orientation: .conditional
         )
@@ -23,7 +23,7 @@ final class MoreMenuWindowOptionsTests: XCTestCase {
     func test_13InchIPadPortrait_hidesTwoPagesAndKeepsRotation() {
         // Wider than 900pt, but the reader shows one page in portrait.
         assertOptions(
-            for: ReaderWindow(size: CGSize(width: 1032, height: 1376), isRegularWidthAndHeight: true, isPhone: false),
+            for: ReaderWindow(size: CGSize(width: 1032, height: 1376), isRegularWidthAndHeight: true, isPhone: false, isMac: false),
             twoPages: .alwaysOff,
             orientation: .conditional
         )
@@ -32,7 +32,7 @@ final class MoreMenuWindowOptionsTests: XCTestCase {
     func test_iPadNarrowSplit_hidesTwoPagesAndKeepsRotation() {
         // A third of an iPad in landscape has a compact width.
         assertOptions(
-            for: ReaderWindow(size: CGSize(width: 375, height: 834), isRegularWidthAndHeight: false, isPhone: false),
+            for: ReaderWindow(size: CGSize(width: 375, height: 834), isRegularWidthAndHeight: false, isPhone: false, isMac: false),
             twoPages: .alwaysOff,
             orientation: .conditional
         )
@@ -40,7 +40,7 @@ final class MoreMenuWindowOptionsTests: XCTestCase {
 
     func test_iPhoneLandscape_hidesTwoPagesAndKeepsRotation() {
         assertOptions(
-            for: ReaderWindow(size: CGSize(width: 874, height: 402), isRegularWidthAndHeight: false, isPhone: true),
+            for: ReaderWindow(size: CGSize(width: 874, height: 402), isRegularWidthAndHeight: false, isPhone: true, isMac: false),
             twoPages: .alwaysOff,
             orientation: .conditional
         )
@@ -49,7 +49,7 @@ final class MoreMenuWindowOptionsTests: XCTestCase {
     func test_iPhoneProMaxLandscape_offersTwoPagesAndKeepsRotation() {
         // Regular width, but compact height.
         assertOptions(
-            for: ReaderWindow(size: CGSize(width: 956, height: 440), isRegularWidthAndHeight: false, isPhone: true),
+            for: ReaderWindow(size: CGSize(width: 956, height: 440), isRegularWidthAndHeight: false, isPhone: true, isMac: false),
             twoPages: .conditional,
             orientation: .conditional
         )
@@ -57,7 +57,7 @@ final class MoreMenuWindowOptionsTests: XCTestCase {
 
     func test_iPhoneDuoFolded_hidesTwoPagesAndKeepsRotation() {
         assertOptions(
-            for: ReaderWindow(size: CGSize(width: 466, height: 1010), isRegularWidthAndHeight: false, isPhone: true),
+            for: ReaderWindow(size: CGSize(width: 466, height: 1010), isRegularWidthAndHeight: false, isPhone: true, isMac: false),
             twoPages: .alwaysOff,
             orientation: .conditional
         )
@@ -65,7 +65,7 @@ final class MoreMenuWindowOptionsTests: XCTestCase {
 
     func test_iPhoneDuoUnfoldedPortrait_hidesTwoPagesAndRotation() {
         assertOptions(
-            for: ReaderWindow(size: CGSize(width: 669, height: 951), isRegularWidthAndHeight: true, isPhone: true),
+            for: ReaderWindow(size: CGSize(width: 669, height: 951), isRegularWidthAndHeight: true, isPhone: true, isMac: false),
             twoPages: .alwaysOff,
             orientation: .alwaysOff
         )
@@ -73,7 +73,16 @@ final class MoreMenuWindowOptionsTests: XCTestCase {
 
     func test_iPhoneDuoUnfoldedLandscape_offersTwoPagesAndHidesRotation() {
         assertOptions(
-            for: ReaderWindow(size: CGSize(width: 951, height: 669), isRegularWidthAndHeight: true, isPhone: true),
+            for: ReaderWindow(size: CGSize(width: 951, height: 669), isRegularWidthAndHeight: true, isPhone: true, isMac: false),
+            twoPages: .conditional,
+            orientation: .alwaysOff
+        )
+    }
+
+    func test_mac_hidesRotationAndKeepsTwoPages() {
+        // A Mac window doesn't rotate.
+        assertOptions(
+            for: ReaderWindow(size: CGSize(width: 1440, height: 900), isRegularWidthAndHeight: true, isPhone: false, isMac: true),
             twoPages: .conditional,
             orientation: .alwaysOff
         )
