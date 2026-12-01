@@ -241,7 +241,15 @@ final class ReaderRail {
     }
 
     private func applyToolbarItems() {
-        viewController?.setToolbarItems(isActive ? audioToolbarItems?.items : nil, animated: false)
+        if Self.isMac, #available(iOS 16.0, *) {
+            // The window's toolbar has room for the audio controls in its centre.
+            let items = isActive ? audioToolbarItems?.items ?? [] : []
+            viewController?.navigationItem.centerItemGroups = items.isEmpty
+                ? []
+                : [UIBarButtonItemGroup(barButtonItems: items, representativeItem: nil)]
+        } else {
+            viewController?.setToolbarItems(isActive ? audioToolbarItems?.items : nil, animated: false)
+        }
         applyVisibility(animated: false)
     }
 }
