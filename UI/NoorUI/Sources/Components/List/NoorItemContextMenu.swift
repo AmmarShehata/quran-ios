@@ -32,6 +32,7 @@ private struct NoorItemContextMenu: ViewModifier {
                     NoorItemMenuItems(open: open, rename: rename, delete: delete, deleteAll: deleteAll)
                 }
             }
+            .modifier(NoorListRowOwnMenu())
     }
 }
 

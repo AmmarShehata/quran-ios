@@ -148,6 +148,7 @@ public struct NoorListRows<Item: Identifiable, Row: View>: View {
     public var body: some View {
         ForEach(items) { item in
             NoorDeletableRow(
+                id: AnyHashable(item.id),
                 content: row(item),
                 isDeleteEnabled: onDelete != nil && canDelete(item) && !deletingItemIDs.contains(item.id),
                 delete: { delete(item) }
@@ -268,8 +269,10 @@ private struct NoorDeleteSwipeActionModifier: ViewModifier {
     }
 }
 
-/// Swipe, Edit mode, and the row's own controls share one delete, so a row is deleted once at a time.
+/// Swipe, Edit mode, the row's own controls, and on Mac the list's right-click Delete and ⌫ share one delete,
+/// so a row is deleted once at a time.
 private struct NoorDeletableRow<Content: View>: View {
+    let id: AnyHashable
     let content: Content
     let isDeleteEnabled: Bool
     let delete: Action
@@ -278,6 +281,7 @@ private struct NoorDeletableRow<Content: View>: View {
         content
             .environment(\.noorListRowDelete, availableDelete)
             .noorDeleteSwipeAction(isEnabled: isDeleteEnabled, action: delete)
+            .modifier(NoorListSelectableRow(id: id, delete: availableDelete))
     }
 
     private var availableDelete: Action? {
