@@ -50,6 +50,13 @@ public final class SettingsWindowViewController: UITabBarController, UITabBarCon
         updateWindowTitle()
     }
 
+    /// Menu bar command (⌘,) while Settings is key: keeps this window in front,
+    /// so the command stays enabled here as it is in the main window.
+    @objc
+    public func showSettings(_ sender: Any?) {
+        view.window?.makeKeyAndVisible()
+    }
+
     public func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {
         updateWindowTitle()
     }

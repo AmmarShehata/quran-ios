@@ -21,6 +21,7 @@
 import Crashing
 import FeaturesSupport
 import QuranKit
+import SettingsFeature
 import UIKit
 import VLogging
 import WhatsNewFeature
@@ -106,9 +107,13 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
         selectTab { $0 is SearchTabViewController }
     }
 
-    /// Menu bar command: switches to the Settings tab.
+    /// Menu bar command: opens the Settings window on Mac, or switches to the Settings tab.
     @objc
     func showSettings(_ sender: Any?) {
+        if ProcessInfo.processInfo.isMacCatalystApp {
+            SettingsScene.open(pane: .general, requestingScene: view.window?.windowScene)
+            return
+        }
         selectTab { $0 is SettingsTabViewController }
     }
 
@@ -163,8 +168,12 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
         presentedViewController ?? selectedViewController
     }
 
-    /// Opens the App Icon list in the Settings tab.
+    /// Opens the App Icon list in the Settings window on Mac, or in the Settings tab.
     private func showAppIcons() {
+        if ProcessInfo.processInfo.isMacCatalystApp {
+            SettingsScene.open(pane: .appIcon, requestingScene: view.window?.windowScene)
+            return
+        }
         guard let index = viewControllers?.firstIndex(where: { $0 is SettingsTabViewController }),
               let settingsTab = viewControllers?[index] as? SettingsTabViewController
         else {

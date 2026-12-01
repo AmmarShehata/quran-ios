@@ -24,15 +24,7 @@ struct AppBuilder {
             supportsCloudKit: container.supportsCloudKit,
             analytics: container.analytics,
             lastPagePersistence: container.lastPagePersistence,
-            tabs: [
-                HomeTabBuilder(container: container),
-                NotesTabBuilder(container: container, showBookmarks: { [appViewControllerReference] in
-                    appViewControllerReference.value?.showBookmarks()
-                }),
-                BookmarksTabBuilder(container: container),
-                SearchTabBuilder(container: container),
-                SettingsTabBuilder(container: container),
-            ]
+            tabs: tabs(appViewControllerReference: appViewControllerReference)
         )
         let appViewController = AppViewController(
             interactor: interactor,
@@ -44,6 +36,22 @@ struct AppBuilder {
     }
 
     // MARK: Private
+
+    private func tabs(appViewControllerReference: AppViewControllerReference) -> [TabBuildable] {
+        var tabs: [TabBuildable] = [
+            HomeTabBuilder(container: container),
+            NotesTabBuilder(container: container, showBookmarks: { [appViewControllerReference] in
+                appViewControllerReference.value?.showBookmarks()
+            }),
+            BookmarksTabBuilder(container: container),
+            SearchTabBuilder(container: container),
+        ]
+        // On Mac, Settings opens in a window of its own.
+        if !ProcessInfo.processInfo.isMacCatalystApp {
+            tabs.append(SettingsTabBuilder(container: container))
+        }
+        return tabs
+    }
 
     private func whatsNewController(launchVersion: LaunchVersionUpdate) -> AppWhatsNewController {
         #if QURAN_SYNC
