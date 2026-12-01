@@ -143,6 +143,7 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
         rail.update()
         rail.applyVisibility(animated: animated)
         setOuterTabBarHidden(true, animated: animated)
+        setBackSwipeEnabled(false)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -153,6 +154,7 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
             navigationController?.setToolbarHidden(true, animated: animated)
         }
         setOuterTabBarHidden(false, animated: animated)
+        setBackSwipeEnabled(true)
         decidesStatusBar = false
         updateContentVerticalBarContent()
     }
@@ -568,6 +570,18 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
             crasher.recordError(PresentationError.stuckDismissal, reason: "Translations sheet dismissal is stuck")
         }
         dismiss(animated: true)
+    }
+
+    /// On Mac the toolbar keeps the navigation bar visible, which lets a two-finger trackpad swipe anywhere on the
+    /// page go Back. The same swipe turns pages, so the reader leaves Back to the toolbar button.
+    private func setBackSwipeEnabled(_ enabled: Bool) {
+        guard ProcessInfo.processInfo.isMacCatalystApp else {
+            return
+        }
+        navigationController?.interactivePopGestureRecognizer?.isEnabled = enabled
+        if #available(iOS 26.0, *) {
+            navigationController?.interactiveContentPopGestureRecognizer?.isEnabled = enabled
+        }
     }
 
     private func updateTitle(_ pages: [Page]) {
