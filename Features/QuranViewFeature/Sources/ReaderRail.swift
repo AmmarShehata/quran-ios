@@ -196,9 +196,14 @@ final class ReaderRail {
             viewController.presentPopover(popover, pointingTo: ownBarItem)
             return
         }
+        let item = control == .more ? moreItem : bookmarkItem
+        if Self.isMac {
+            // A Mac toolbar button's popover hangs below it.
+            viewController.presentPopover(popover, pointingTo: item, permittedArrowDirections: .up)
+            return
+        }
         // UIKit places a vertical bar item's popover over the bar, ignoring arrow directions, and drops the item's
         // view when the bar rebuilds, so point from the reader's view instead.
-        let item = control == .more ? moreItem : bookmarkItem
         let trailingSide: UIRectEdge = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .left : .right
         let anchor = Self.popoverAnchor(
             itemFrame: item.frame(in: view),
