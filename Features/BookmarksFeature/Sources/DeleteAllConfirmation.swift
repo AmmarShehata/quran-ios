@@ -5,16 +5,17 @@ import UIKit
 
 @MainActor
 enum DeleteAllConfirmation {
-    /// An action sheet that confirms Delete All, anchored to the Delete All bar button on iPad.
+    /// An action sheet that confirms Delete All, anchored to the Delete All bar button on iPad. Without a
+    /// button to anchor to, as when Delete All is in a Mac menu, it is an alert.
     static func make(
         message: String,
-        sourceBarButtonItem: UIBarButtonItem,
+        sourceBarButtonItem: UIBarButtonItem?,
         deleteAll: @escaping () -> Void
     ) -> UIAlertController {
         let alert = UIAlertController(
             title: l("bookmarks.delete-all"),
             message: message,
-            preferredStyle: .actionSheet
+            preferredStyle: sourceBarButtonItem == nil ? .alert : .actionSheet
         )
         alert.addAction(UIAlertAction(title: l("bookmarks.delete-all"), style: .destructive) { _ in
             deleteAll()

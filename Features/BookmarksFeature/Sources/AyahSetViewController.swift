@@ -6,12 +6,13 @@ import SwiftUI
 import UIKit
 
 final class AyahSetViewController: UIHostingController<AyahSetView> {
-    init(viewModel: AyahSetViewModel) {
+    init(viewModel: AyahSetViewModel, isMac: Bool = ProcessInfo.processInfo.isMacCatalystApp) {
         super.init(rootView: AyahSetView(viewModel: viewModel))
         navigationItem.largeTitleDisplayMode = .always
         menuController = AyahSetMenuController(
             viewController: self,
-            viewModel: viewModel
+            viewModel: viewModel,
+            isMac: isMac
         )
     }
 
@@ -36,9 +37,11 @@ final class AyahSetViewController: UIHostingController<AyahSetView> {
 
 @MainActor
 private final class AyahSetMenuController {
-    init(viewController: UIViewController, viewModel: AyahSetViewModel) {
+    /// On Mac there is no edit mode: Delete All is in the ⋯ menu while the page has ayahs.
+    init(viewController: UIViewController, viewModel: AyahSetViewModel, isMac: Bool) {
         self.viewController = viewController
         self.viewModel = viewModel
+        self.isMac = isMac
 
         updateNavigationItem(
             editMode: viewModel.editMode,
@@ -54,6 +57,7 @@ private final class AyahSetMenuController {
 
     private weak var viewController: UIViewController?
     private let viewModel: AyahSetViewModel
+    private let isMac: Bool
     private var cancellables: Set<AnyCancellable> = []
     private weak var removeAllConfirmation: UIAlertController?
 
@@ -67,8 +71,19 @@ private final class AyahSetMenuController {
         }
 
         updateTitle(for: content, in: viewController)
+        let canRemoveAll = !content.ayahs.isEmpty && !isRemovingAllAyahs
+        if isMac {
+            if !canRemoveAll {
+                dismissRemoveAllConfirmation()
+            }
+            let actions = secondaryActions(for: content) + (canRemoveAll ? [removeAllMenuAction] : [])
+            viewController.navigationItem.rightBarButtonItems = actions.isEmpty
+                ? []
+                : [NavigationBarButton.overflow(menu: UIMenu(children: actions))]
+            return
+        }
         // Delete All replaces Back, which iOS 26 otherwise shows beside a leading item.
-        if editMode.isEditing, !content.ayahs.isEmpty, !isRemovingAllAyahs {
+        if editMode.isEditing, canRemoveAll {
             viewController.navigationItem.leftBarButtonItem = removeAllButton
             viewController.navigationItem.hidesBackButton = true
         } else {
@@ -96,12 +111,22 @@ private final class AyahSetMenuController {
         }
     }
 
-    private func confirmRemoveAll(sourceBarButtonItem: UIBarButtonItem) {
+    private var removeAllMenuAction: UIAction {
+        UIAction(
+            title: l("bookmarks.delete-all"),
+            image: NoorSystemImage.delete.uiImage,
+            attributes: .destructive
+        ) { [weak self] _ in
+            self?.confirmRemoveAll(sourceBarButtonItem: nil)
+        }
+    }
+
+    private func confirmRemoveAll(sourceBarButtonItem: UIBarButtonItem?) {
         let alert = DeleteAllConfirmation.make(
             message: removeAllConfirmationMessage(for: viewModel.content),
             sourceBarButtonItem: sourceBarButtonItem
         ) { [weak self] in
-            guard let self, viewModel.editMode.isEditing else {
+            guard let self, isMac || viewModel.editMode.isEditing else {
                 return
             }
             Task { await self.viewModel.removeAllAyahs() }

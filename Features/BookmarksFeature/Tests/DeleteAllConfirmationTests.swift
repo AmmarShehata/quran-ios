@@ -21,6 +21,23 @@ final class DeleteAllConfirmationTests: XCTestCase {
         XCTAssertEqual(alert.actions.map(\.style), [.destructive, .cancel])
     }
 
+    func test_withoutBarButton_isAnAlert() {
+        let alert = DeleteAllConfirmation.make(message: "Remove everything?", sourceBarButtonItem: nil, deleteAll: {})
+
+        XCTAssertEqual(alert.preferredStyle, .alert)
+        XCTAssertEqual(alert.actions.map(\.title), [l("bookmarks.delete-all"), lAndroid("cancel")])
+        XCTAssertEqual(alert.actions.map(\.style), [.destructive, .cancel])
+    }
+
+    func test_withBarButton_isAnAnchoredActionSheet() throws {
+        let source = UIBarButtonItem(systemItem: .trash)
+
+        let alert = DeleteAllConfirmation.make(message: "", sourceBarButtonItem: source, deleteAll: {})
+
+        XCTAssertEqual(alert.preferredStyle, .actionSheet)
+        XCTAssertTrue(try XCTUnwrap(alert.popoverPresentationController?.barButtonItem) === source)
+    }
+
     func test_message_namesTheCollectionOrTheColor() {
         XCTAssertEqual(
             DeleteAllConfirmation.message(collectionName: "Duas"),

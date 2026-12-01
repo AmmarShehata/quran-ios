@@ -15,8 +15,9 @@ import UIx
 final class BookmarksViewController: UIHostingController<BookmarksView> {
     // MARK: Lifecycle
 
-    init(viewModel: BookmarksViewModel) {
+    init(viewModel: BookmarksViewModel, isMac: Bool = ProcessInfo.processInfo.isMacCatalystApp) {
         self.viewModel = viewModel
+        self.isMac = isMac
         super.init(rootView: BookmarksView(viewModel: viewModel))
 
         initialize()
@@ -32,6 +33,7 @@ final class BookmarksViewController: UIHostingController<BookmarksView> {
 
     private var editController: NavigationEditModeController?
     private let viewModel: BookmarksViewModel
+    private let isMac: Bool
     private var cancellables: Set<AnyCancellable> = []
 
     private var currentEditMode: EditMode? {
@@ -49,7 +51,9 @@ final class BookmarksViewController: UIHostingController<BookmarksView> {
             editMode: Binding(
                 get: { [weak self] in self?.currentEditMode },
                 set: { [weak self] value in self?.viewModel.editMode = value ?? .inactive }
-            )
+            ),
+            listItems: isMac ? [deleteAllMenuButton] : [],
+            showsEditButton: !isMac
         )
 
         viewModel.objectWillChange
@@ -58,8 +62,21 @@ final class BookmarksViewController: UIHostingController<BookmarksView> {
             .store(in: &cancellables)
     }
 
+    /// On Mac, where there is no edit mode, Delete All is in the ⋯ menu, which shows while there are bookmarks.
+    private var deleteAllMenuButton: UIBarButtonItem {
+        NavigationBarButton.overflow(menu: UIMenu(children: [
+            UIAction(
+                title: l("bookmarks.delete-all"),
+                image: NoorSystemImage.delete.uiImage,
+                attributes: .destructive
+            ) { [weak self] _ in
+                self?.confirmDeleteAll(nil)
+            },
+        ]))
+    }
+
     private func updateDeleteAllButton() {
-        if viewModel.editMode.isEditing && !viewModel.bookmarks.isEmpty {
+        if !isMac, viewModel.editMode.isEditing && !viewModel.bookmarks.isEmpty {
             navigationItem.leftBarButtonItem = NavigationBarButton.deleteAll { [weak self] in
                 self?.confirmDeleteAll($0)
             }
@@ -68,7 +85,7 @@ final class BookmarksViewController: UIHostingController<BookmarksView> {
         }
     }
 
-    private func confirmDeleteAll(_ sourceBarButtonItem: UIBarButtonItem) {
+    private func confirmDeleteAll(_ sourceBarButtonItem: UIBarButtonItem?) {
         let alert = DeleteAllConfirmation.make(
             message: l("bookmarks.delete-all.confirmation"),
             sourceBarButtonItem: sourceBarButtonItem

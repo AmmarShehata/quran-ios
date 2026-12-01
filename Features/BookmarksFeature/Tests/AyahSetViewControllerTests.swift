@@ -74,6 +74,53 @@ final class AyahSetViewControllerTests: XCTestCase {
         XCTAssertNil(viewModel.error)
     }
 
+    func test_onMac_pageWithAyahs_putsDeleteAllInTheOverflowMenuAndHasNoEdit() throws {
+        let viewModel = makeViewModel(collection: try collection(ayahs: [(1, 1)]))
+        let viewController = AyahSetViewController(viewModel: viewModel, isMac: true)
+
+        let items = viewController.navigationItem.rightBarButtonItems ?? []
+        XCTAssertEqual(items.count, 1, "Only the overflow menu")
+        let menu = try XCTUnwrap(items.first?.menu)
+        XCTAssertEqual(menu.children.last?.title, l("bookmarks.delete-all"))
+        XCTAssertNil(viewController.navigationItem.leftBarButtonItem)
+        XCTAssertFalse(viewController.navigationItem.hidesBackButton)
+    }
+
+    func test_onMac_emptyPage_hasNoDeleteAll() throws {
+        let viewModel = makeViewModel(collection: try collection(ayahs: []))
+        let viewController = AyahSetViewController(viewModel: viewModel, isMac: true)
+
+        let titles = (viewController.navigationItem.rightBarButtonItems ?? []).flatMap { $0.menu?.children ?? [] }
+            .map(\.title)
+        XCTAssertFalse(titles.contains(l("bookmarks.delete-all")))
+    }
+
+    func test_onMac_removeAllAyahs_takesDeleteAllAway() async throws {
+        let service = makeService()
+        try await service.createCollection(named: "Personal")
+        let personalID = try await storedCollection { $0.name == "Personal" }.id
+        try await service.addAyahs([try ayah(1, 1)], toCollectionWithID: personalID)
+        let personal = try await storedCollection { $0.id == personalID && $0.bookmarks.count == 1 }
+        let viewModel = makeViewModel(collection: personal, service: service)
+        let viewController = AyahSetViewController(viewModel: viewModel, isMac: true)
+        let emptied = expectation(description: "Observes the emptied collection")
+        let observation = viewModel.$content
+            .filter(\.ayahs.isEmpty)
+            .prefix(1)
+            .sink { _ in emptied.fulfill() }
+        let task = Task { await viewModel.start() }
+
+        await viewModel.removeAllAyahs()
+        await fulfillment(of: [emptied], timeout: 2)
+
+        task.cancel()
+        observation.cancel()
+        let titles = (viewController.navigationItem.rightBarButtonItems ?? []).flatMap { $0.menu?.children ?? [] }
+            .map(\.title)
+        XCTAssertFalse(titles.contains(l("bookmarks.delete-all")))
+        XCTAssertNil(viewModel.error)
+    }
+
     private func makeViewModel(
         collection: AyahBookmarkCollection,
         service: AyahBookmarkCollectionService? = nil
