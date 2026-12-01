@@ -20,6 +20,9 @@ import UIx
 /// They're the navigation controller's bars, which the system moves to the vertical bar, so they show and hide with
 /// the reader's bars, and pages make room for the column while they show. Windows without a vertical bar keep the
 /// reader's own bars.
+///
+/// On Mac the navigation bar is the window's toolbar, so the rail is always on there and stays visible while the
+/// reader's bars fade.
 @MainActor
 final class ReaderRail {
     /// A rail control that presents a popover.
@@ -53,6 +56,10 @@ final class ReaderRail {
         #else
         bookmarkItem = NavigationBarButton.secondary(image: .bookmarkOutline, accessibilityLabel: l("bookmarks.page.add"), action: onBookmark)
         #endif
+        if Self.isMac, #available(iOS 16.0, *) {
+            viewController.navigationItem.style = .browser
+            viewController.navigationItem.largeTitleDisplayMode = .never
+        }
         if #available(iOS 27.1, *) {
             for item in [moreItem, bookmarkItem] {
                 item.axisBehavior = .verticalPreferred
@@ -73,7 +80,8 @@ final class ReaderRail {
     /// Whether the window has a vertical bar, so the rail replaces the reader's own bars.
     private(set) var isActive = false
 
-    var isShown: Bool { isActive && !barsHidden }
+    /// Whether the rail's controls are on screen. The Mac toolbar stays while the reader's bars fade.
+    var isShown: Bool { isActive && (Self.isMac || !barsHidden) }
 
     var audioToolbarItems: AudioToolbarItems? {
         didSet {
@@ -83,11 +91,17 @@ final class ReaderRail {
     }
 
     /// Which of the navigation controller's bars hide.
+    /// On Mac the navigation bar is the window's toolbar and always shows; the audio items join it, so the bottom
+    /// toolbar never shows.
     static func hiddenBars(
         hasVerticalBar: Bool,
+        isMac: Bool,
         barsHidden: Bool,
         hasAudioItems: Bool
     ) -> (navigationBar: Bool, toolbar: Bool) {
+        if isMac {
+            return (false, true)
+        }
         let navigationBar = !hasVerticalBar || barsHidden
         return (navigationBar, navigationBar || !hasAudioItems)
     }
@@ -117,7 +131,7 @@ final class ReaderRail {
             return
         }
         let wasActive = isActive
-        isActive = viewController.traitCollection.hasVerticalBar
+        isActive = Self.isMac || viewController.traitCollection.hasVerticalBar
         updateAudioItems()
         guard isActive != wasActive else {
             return
@@ -142,6 +156,7 @@ final class ReaderRail {
         }
         let hidden = Self.hiddenBars(
             hasVerticalBar: isActive,
+            isMac: Self.isMac,
             barsHidden: barsHidden,
             hasAudioItems: !(audioToolbarItems?.items.isEmpty ?? true)
         )
@@ -154,7 +169,8 @@ final class ReaderRail {
 
     /// A title in the vertical bar adds a large-title strip over the page.
     func updateTitle() {
-        guard let viewController else {
+        // The Mac toolbar's title is the reader's own (QuranViewController.updateTitle).
+        guard let viewController, !Self.isMac else {
             return
         }
         viewController.navigationItem.title = isActive ? nil : viewController.title
@@ -201,6 +217,8 @@ final class ReaderRail {
     }
 
     // MARK: Private
+
+    private static var isMac: Bool { ProcessInfo.processInfo.isMacCatalystApp }
 
     private weak var viewController: UIViewController?
     private let moreItem: UIBarButtonItem

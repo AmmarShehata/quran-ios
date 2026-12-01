@@ -11,13 +11,25 @@ final class ReaderRailTests: XCTestCase {
     // MARK: Internal
 
     func test_systemBars_showOnlyWithAVerticalBarAndTheReadersBars() {
-        let shown = ReaderRail.hiddenBars(hasVerticalBar: true, barsHidden: false, hasAudioItems: true)
+        let shown = ReaderRail.hiddenBars(hasVerticalBar: true, isMac: false, barsHidden: false, hasAudioItems: true)
         XCTAssertFalse(shown.navigationBar)
         XCTAssertFalse(shown.toolbar)
 
-        XCTAssertTrue(ReaderRail.hiddenBars(hasVerticalBar: false, barsHidden: false, hasAudioItems: true).navigationBar)
-        XCTAssertTrue(ReaderRail.hiddenBars(hasVerticalBar: true, barsHidden: true, hasAudioItems: true).navigationBar)
-        XCTAssertTrue(ReaderRail.hiddenBars(hasVerticalBar: true, barsHidden: false, hasAudioItems: false).toolbar)
+        XCTAssertTrue(ReaderRail.hiddenBars(hasVerticalBar: false, isMac: false, barsHidden: false, hasAudioItems: true).navigationBar)
+        XCTAssertTrue(ReaderRail.hiddenBars(hasVerticalBar: true, isMac: false, barsHidden: true, hasAudioItems: true).navigationBar)
+        XCTAssertTrue(ReaderRail.hiddenBars(hasVerticalBar: true, isMac: false, barsHidden: false, hasAudioItems: false).toolbar)
+    }
+
+    func test_mac_navigationBarStaysWhenBarsHide() {
+        let hidden = ReaderRail.hiddenBars(hasVerticalBar: false, isMac: true, barsHidden: true, hasAudioItems: true)
+        XCTAssertFalse(hidden.navigationBar)
+        XCTAssertTrue(hidden.toolbar)
+    }
+
+    func test_mac_neverShowsBottomToolbar() {
+        let shown = ReaderRail.hiddenBars(hasVerticalBar: false, isMac: true, barsHidden: false, hasAudioItems: true)
+        XCTAssertFalse(shown.navigationBar)
+        XCTAssertTrue(shown.toolbar)
     }
 
     func test_popover_pointsAtTheItemsPageSide() {
