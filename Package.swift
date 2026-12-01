@@ -844,6 +844,7 @@ private func featuresTargets() -> [[Target]] {
             "QuranKit",
         ], testDependencies: [
             "BatchDownloaderFake",
+            "Localization",
             "QuranKit",
             "SystemDependenciesFake",
         ]),

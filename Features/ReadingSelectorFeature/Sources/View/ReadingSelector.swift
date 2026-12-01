@@ -19,6 +19,7 @@ struct ReadingSelector: View {
     var body: some View {
         ReadingSelectorUI(
             error: $viewModel.error,
+            hint: ReadingSelectorHint.inlineHint(isMac: ProcessInfo.processInfo.isMacCatalystApp),
             progress: viewModel.progress,
             selectedValue: viewModel.selectedReading,
             groups: viewModel.readingGroups,
@@ -44,6 +45,7 @@ private struct ReadingSelectorUI<Value: Hashable, ImageView: View>: View {
 
     @Binding var error: Error?
 
+    let hint: String?
     let progress: Double?
     let selectedValue: Value?
     let groups: [ReadingGroup<Value>]
@@ -67,6 +69,14 @@ private struct ReadingSelectorUI<Value: Hashable, ImageView: View>: View {
                         label: groupTitle
                     )
                     .padding()
+
+                    if let hint {
+                        Text(hint)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal)
+                    }
 
                     ForEach(selectedReadings) { reading in
                         let selected = selectedValue == reading.value
@@ -124,6 +134,7 @@ private struct ReadingSelectorUI<Value: Hashable, ImageView: View>: View {
 
     init(
         error: Binding<Error?>,
+        hint: String? = nil,
         progress: Double?,
         selectedValue: Value?,
         groups: [ReadingGroup<Value>],
@@ -133,6 +144,7 @@ private struct ReadingSelectorUI<Value: Hashable, ImageView: View>: View {
         retry: @escaping AsyncAction
     ) {
         _error = error
+        self.hint = hint
         self.progress = progress
         self.selectedValue = selectedValue
         self.groups = groups
