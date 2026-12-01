@@ -35,6 +35,56 @@ final class EditControllerTests: XCTestCase {
         withExtendedLifetime(controller) {}
     }
 
+    func test_withoutEditButton_showsListItemsWhileThereIsAList() async {
+        let navigationItem = UINavigationItem()
+        let reload = PassthroughSubject<Void, Never>()
+        let state = EditModeState()
+        let share = UIBarButtonItem(systemItem: .action)
+        let search = UIBarButtonItem(systemItem: .search)
+        let controller = EditController(
+            navigationItem: navigationItem,
+            reload: reload.eraseToAnyPublisher(),
+            editMode: Binding(get: { state.editMode }, set: { state.editMode = $0 }),
+            listItems: [share],
+            customItems: [search],
+            showsEditButton: false
+        )
+        XCTAssertEqual(navigationItem.rightBarButtonItems, [search])
+
+        state.editMode = .inactive
+        reload.send()
+        await drainMainQueue()
+        XCTAssertEqual(navigationItem.rightBarButtonItems, [share, search])
+
+        state.editMode = nil
+        reload.send()
+        await drainMainQueue()
+        XCTAssertEqual(navigationItem.rightBarButtonItems, [search])
+        withExtendedLifetime(controller) {}
+    }
+
+    func test_withoutEditButton_neverShowsDone() async {
+        let navigationItem = UINavigationItem()
+        let reload = PassthroughSubject<Void, Never>()
+        let state = EditModeState()
+        let share = UIBarButtonItem(systemItem: .action)
+        let search = UIBarButtonItem(systemItem: .search)
+        let controller = EditController(
+            navigationItem: navigationItem,
+            reload: reload.eraseToAnyPublisher(),
+            editMode: Binding(get: { state.editMode }, set: { state.editMode = $0 }),
+            listItems: [share],
+            customItems: [search],
+            showsEditButton: false
+        )
+
+        state.editMode = .active
+        reload.send()
+        await drainMainQueue()
+        XCTAssertEqual(navigationItem.rightBarButtonItems, [share, search])
+        withExtendedLifetime(controller) {}
+    }
+
     func test_editing_letsTheVerticalBarCompressTheTabBarFirst() async throws {
         guard #available(iOS 27.1, *) else {
             throw XCTSkip("The vertical bar compression behavior needs iOS 27.1.")

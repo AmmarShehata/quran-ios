@@ -211,13 +211,15 @@ final class TitledBarButtonItem: UIBarButtonItem {
 
 @MainActor
 public final class NavigationEditModeController {
-    /// `listItems` show only alongside the Edit button, while there is a list to edit.
+    /// `listItems` show only while there is a list to edit. On Mac there is no Edit button: rows delete from
+    /// their right-click menu or ⌫.
     public init(
         navigationItem: UINavigationItem,
         reload: AnyPublisher<Void, Never>,
         editMode: Binding<EditMode?>,
         listItems: [UIBarButtonItem] = [],
-        customItems: [UIBarButtonItem] = []
+        customItems: [UIBarButtonItem] = [],
+        showsEditButton: Bool = !ProcessInfo.processInfo.isMacCatalystApp
     ) {
         controller = EditController(
             navigationItem: navigationItem,
@@ -225,6 +227,7 @@ public final class NavigationEditModeController {
             editMode: editMode,
             listItems: listItems,
             customItems: customItems,
+            showsEditButton: showsEditButton,
             buttonProvider: { editMode, action in
                 if editMode.isEditing {
                     NavigationBarButton.done(action: action)

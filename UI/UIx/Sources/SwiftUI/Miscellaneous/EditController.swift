@@ -20,12 +20,16 @@ public final class EditController {
 
     /// A `nil` edit mode hides the Edit button, and `listItems` with it, such as a Share that needs a list
     /// to act on. `customItems` always show.
+    ///
+    /// Without the Edit button, as on Mac where lists delete without edit mode, `listItems` still show while
+    /// there is a list.
     public init(
         navigationItem: UINavigationItem,
         reload: AnyPublisher<Void, Never>,
         editMode: Binding<EditMode?>,
         listItems: [UIBarButtonItem] = [],
         customItems: [UIBarButtonItem] = [],
+        showsEditButton: Bool = true,
         buttonProvider: @escaping ButtonProvider = { editMode, action in
             UIBarButtonItem(
                 systemItem: editMode.isEditing ? .done : .edit,
@@ -36,6 +40,7 @@ public final class EditController {
         self.navigationItem = navigationItem
         self.listItems = listItems
         self.customItems = customItems
+        self.showsEditButton = showsEditButton
         self.buttonProvider = buttonProvider
         _editMode = editMode
 
@@ -55,6 +60,7 @@ public final class EditController {
     private let navigationItem: UINavigationItem
     private let listItems: [UIBarButtonItem]
     private var customItems: [UIBarButtonItem]
+    private let showsEditButton: Bool
     private let buttonProvider: ButtonProvider
     @Binding private var editMode: EditMode?
     private var cancellables: Set<AnyCancellable> = []
@@ -68,6 +74,9 @@ public final class EditController {
     }
 
     private var editButton: UIBarButtonItem? {
+        guard showsEditButton else {
+            return nil
+        }
         switch buttonEditModeState {
         case .none:
             return nil
@@ -91,10 +100,8 @@ public final class EditController {
             // this changes nothing.
             navigationItem.verticalBarCompressionBehavior = buttonEditModeState?.isEditing == true ? .prefersBarItems : .automatic
         }
-        if let editButton {
-            navigationItem.setRightBarButtonItems([editButton] + listItems + customItems, animated: true)
-        } else {
-            navigationItem.setRightBarButtonItems(customItems, animated: true)
-        }
+        let hasList = buttonEditModeState != nil
+        let items = (editButton.map { [$0] } ?? []) + (hasList ? listItems : []) + customItems
+        navigationItem.setRightBarButtonItems(items, animated: true)
     }
 }
