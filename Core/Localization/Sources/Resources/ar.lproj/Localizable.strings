@@ -3,6 +3,7 @@
 // MARK: - General
 
 "button.close" = "إغلاق";
+"button.done" = "تم";
 "button.delete" = "حذف";
 // VoiceOver label for an overflow (…) button that opens more options.
 "button.more" = "المزيد";

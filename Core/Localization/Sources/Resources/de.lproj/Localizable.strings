@@ -4,6 +4,7 @@
 
 // Metadata: Translated by ChatGPT; human review required.
 "button.close" = "Schließen";
+"button.done" = "Fertig";
 // Metadata: Translated by ChatGPT; human review required.
 "button.delete" = "Löschen";
 // VoiceOver label for an overflow (…) button that opens more options.

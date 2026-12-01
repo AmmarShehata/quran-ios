@@ -7,6 +7,7 @@
 
 // Metadata: Translated by ChatGPT; human review required.
 "button.close" = "Đóng";
+"button.done" = "Xong";
 "button.delete" = "Xóa";
 // VoiceOver label for an overflow (…) button that opens more options.
 // Metadata: Translated by AI; human review required.
