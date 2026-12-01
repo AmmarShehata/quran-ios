@@ -67,11 +67,9 @@ private struct ReciterListViewUI: View {
     private var content: some View {
         if standalone {
             list
-                .toolbar {
-                    CloseToolbarItem {
-                        logger.info("Reciters: close reciters list tapped")
-                        dismiss()
-                    }
+                .sheetCloseAction {
+                    logger.info("Reciters: close reciters list tapped")
+                    dismiss()
                 }
         } else {
             list

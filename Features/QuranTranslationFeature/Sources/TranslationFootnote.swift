@@ -46,10 +46,8 @@ struct TranslationFootnote: View, Identifiable {
             .themedBackground()
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle(lFormat("translation.text.footnote-title", footnoteIndex + 1))
-            .toolbar {
-                CloseToolbarItem {
-                    dismiss()
-                }
+            .sheetCloseAction {
+                dismiss()
             }
         }
         .sheetPresentationDetents([.medium, .large])

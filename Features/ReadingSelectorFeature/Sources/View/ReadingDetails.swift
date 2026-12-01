@@ -43,9 +43,11 @@ struct ReadingDetails<Value: Hashable, ImageView: View>: View {
             }
             .navigationTitle(reading.title)
             .navigationBarTitleDisplayMode(.inline)
-            .navigationBarItems(
-                leading: setCurrentMushafBarButton,
-                trailing: closeButton
+            .readingDetailsActions(
+                select: setCurrentMushafBarButton,
+                close: closeButton,
+                useAction: useAction,
+                closeAction: closeAction
             )
         }
     }
@@ -140,5 +142,26 @@ struct ReadingDetails_Previews: PreviewProvider {
 
     static var previews: some View {
         Preview()
+    }
+}
+
+private extension View {
+    /// On Mac, Cancel and Select sit in the sheet footer; elsewhere, Select leads and × trails the bar.
+    @ViewBuilder
+    func readingDetailsActions(
+        select: some View,
+        close: some View,
+        useAction: @escaping () -> Void,
+        closeAction: @escaping () -> Void
+    ) -> some View {
+        if ProcessInfo.processInfo.isMacCatalystApp {
+            macSheetFooter(
+                cancel: { closeAction() },
+                confirmTitle: l("reading.selector.selectMushaf.short"),
+                confirm: { useAction() }
+            )
+        } else {
+            navigationBarItems(leading: select, trailing: close)
+        }
     }
 }

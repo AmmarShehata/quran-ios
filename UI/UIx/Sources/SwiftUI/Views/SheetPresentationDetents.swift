@@ -81,8 +81,14 @@ private struct SheetPresentationAdaptationModifier: ViewModifier {
 }
 
 extension View {
+    /// On Mac, sheets keep the size macOS gives them, without detents or a grabber.
+    @ViewBuilder
     public func sheetPresentationDetents(_ detents: [SheetPresentationDetent]) -> some View {
-        modifier(SheetPresentationDetents(detents: detents))
+        if ProcessInfo.processInfo.isMacCatalystApp {
+            self
+        } else {
+            modifier(SheetPresentationDetents(detents: detents))
+        }
     }
 
     public func sheetPresentationCompactAdaptation(_ adaptation: SheetPresentationAdaptation) -> some View {

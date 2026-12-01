@@ -159,15 +159,12 @@ struct AdvancedAudioOptionsRootViewUI: View {
         .noorListIconColumn()
         .navigationTitle(l("audio.options"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            CloseToolbarItem(action: dismiss)
-
-            PrimaryActionToolbarItem(
-                image: .play,
-                accessibilityLabel: lAndroid("play"),
-                action: play
-            )
-        }
+        .sheetActions(
+            cancel: dismiss,
+            primaryImage: .play,
+            primaryTitle: lAndroid("play"),
+            primary: play
+        )
     }
 
     // MARK: Private
