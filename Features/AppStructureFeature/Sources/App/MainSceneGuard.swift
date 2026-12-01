@@ -14,4 +14,9 @@ public enum MainSceneGuard {
     public static func isDuplicate(connectingConfigurationName: String?, otherConnectedConfigurationNames: [String?]) -> Bool {
         connectingConfigurationName == configurationName && otherConnectedConfigurationNames.contains(configurationName)
     }
+
+    /// Whether no main window is open, as after quitting with only the Settings window open.
+    public static func needsMainScene(openConfigurationNames: [String?]) -> Bool {
+        !openConfigurationNames.contains(configurationName)
+    }
 }

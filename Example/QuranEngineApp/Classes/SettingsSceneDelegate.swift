@@ -20,4 +20,9 @@ class SettingsSceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         SettingsScene.continue(userActivity, in: window)
     }
+
+    /// A link opened while Settings is frontmost belongs to the main window.
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        SceneDelegate.showMainWindow(handling: URLContexts.first)
+    }
 }

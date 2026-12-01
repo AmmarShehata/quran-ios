@@ -72,9 +72,28 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         launchStartup?.handleIncomingUrl(urlContext: urlContext)
     }
 
+    /// Brings the main window forward and hands it a link, if any.
+    /// Other scenes (a refused duplicate, the Mac Settings window) send their links here.
+    static func showMainWindow(handling urlContext: UIOpenURLContext?, excluding session: UISceneSession? = nil) {
+        let mainScene = UIApplication.shared.connectedScenes.first {
+            $0.session != session && $0.session.configuration.name == MainSceneGuard.configurationName && $0.delegate is SceneDelegate
+        }
+        guard let mainScene else {
+            return
+        }
+        // Only the Mac supports a second scene, and it runs iOS 26 APIs.
+        if #available(iOS 17.0, *) {
+            UIApplication.shared.activateSceneSession(for: UISceneSessionActivationRequest(session: mainScene.session))
+        }
+        if let urlContext {
+            (mainScene.delegate as? SceneDelegate)?.launchStartup?.handleIncomingUrl(urlContext: urlContext)
+        }
+    }
+
     // MARK: Private
 
     private var launchStartup: LaunchStartup?
+
     private let container = Container.shared
 
     /// Destroys a second main scene, brings the existing main window forward, and hands it any link.
@@ -87,16 +106,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return false
         }
         UIApplication.shared.requestSceneSessionDestruction(session, options: nil)
-        guard let existing = others.first(where: { $0.session.configuration.name == MainSceneGuard.configurationName }) else {
-            return true
-        }
-        // Only the Mac supports a second scene, and it runs iOS 26 APIs.
-        if #available(iOS 17.0, *) {
-            UIApplication.shared.activateSceneSession(for: UISceneSessionActivationRequest(session: existing.session))
-        }
-        if let urlContext = connectionOptions.urlContexts.first {
-            (existing.delegate as? SceneDelegate)?.launchStartup?.handleIncomingUrl(urlContext: urlContext)
-        }
+        Self.showMainWindow(handling: connectionOptions.urlContexts.first, excluding: session)
         return true
     }
 }

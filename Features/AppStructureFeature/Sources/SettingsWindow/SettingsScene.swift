@@ -66,9 +66,12 @@ public enum SettingsScene {
     ) -> UIWindow? {
         guard isSettingsRequest(activityTypes: options.userActivities.map(\.activityType)) else {
             logger.info("Settings window: discarding a restored session")
+            openMainSceneIfNeeded(besides: session)
             UIApplication.shared.requestSceneSessionDestruction(session, options: nil)
             return nil
         }
+        // Links and other content go to the main window, never here.
+        windowScene.activationConditions.canActivateForTargetContentIdentifierPredicate = NSPredicate(value: false)
         let pane = options.userActivities.lazy.compactMap { pane(from: $0) }.first ?? .general
 
         let window = UIWindow(windowScene: windowScene)
@@ -97,4 +100,18 @@ public enum SettingsScene {
     // MARK: Private
 
     private static let paneKey = "pane"
+
+    /// Opens a main window when the app would otherwise come up with none,
+    /// as after quitting with only the Settings window open.
+    private static func openMainSceneIfNeeded(besides session: UISceneSession) {
+        let others = UIApplication.shared.openSessions.filter { $0 != session }
+        guard MainSceneGuard.needsMainScene(openConfigurationNames: others.map(\.configuration.name)),
+              #available(iOS 17.0, *)
+        else {
+            return
+        }
+        UIApplication.shared.activateSceneSession(for: UISceneSessionActivationRequest(role: .windowApplication)) { error in
+            logger.error("Settings window: opening the main window failed \(error)")
+        }
+    }
 }

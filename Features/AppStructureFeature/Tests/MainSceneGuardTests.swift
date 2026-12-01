@@ -36,4 +36,12 @@ final class MainSceneGuardTests: XCTestCase {
             otherConnectedConfigurationNames: ["Default Configuration"]
         ))
     }
+
+    func test_onlySettingsOpen_needsAMainScene() {
+        XCTAssertTrue(MainSceneGuard.needsMainScene(openConfigurationNames: ["Settings Configuration"]))
+    }
+
+    func test_mainSceneOpen_needsNoMainScene() {
+        XCTAssertFalse(MainSceneGuard.needsMainScene(openConfigurationNames: ["Settings Configuration", "Default Configuration"]))
+    }
 }
