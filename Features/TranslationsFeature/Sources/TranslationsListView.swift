@@ -57,7 +57,7 @@ private struct TranslationsListViewUI: View {
     let refresh: @Sendable () async -> Void
 
     var body: some View {
-        NoorList {
+        NoorList(selectsRowsOnMac: true, rowClickRunsActionOnMac: true) {
             if loading {
                 LoadingView()
             }

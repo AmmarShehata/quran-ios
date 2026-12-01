@@ -33,7 +33,7 @@ private struct BookmarkCollectionsContent: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        NoorList {
+        NoorList(selectsRowsOnMac: true) {
             if viewModel.showsOldPageBookmarksTip {
                 Section {
                     oldPageBookmarksTip

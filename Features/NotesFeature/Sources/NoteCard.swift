@@ -32,27 +32,16 @@ struct NoteCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Button(action: selectAction) {
-                VStack(alignment: .leading, spacing: contentSpacing) {
-                    header
-
-                    if let quranText {
-                        HStack {
-                            quranText.view(ofSize: .caption, alignment: .trailing)
-                                .foregroundColor(.secondaryLabel)
-                            Spacer(minLength: 0)
-                        }
-                        .environment(\.layoutDirection, .rightToLeft)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                    }
+            if selectsRows {
+                // On Mac a click selects the note; double-click or Return opens its verse.
+                verseContent
+                    .noorListRowOpen(selectAction)
+            } else {
+                Button(action: selectAction) {
+                    verseContent
                 }
-                .padding(.horizontal, cardPadding)
-                .padding(.top, cardPadding)
-                .padding(.bottom, contentSpacing)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+                .buttonStyle(BackgroundHighlightingStyle())
             }
-            .buttonStyle(BackgroundHighlightingStyle())
 
             Divider()
                 .padding(.horizontal, cardPadding)
@@ -96,6 +85,29 @@ struct NoteCard: View {
     }
 
     // MARK: Private
+
+    @Environment(\.noorListSelectsRows) private var selectsRows
+
+    private var verseContent: some View {
+        VStack(alignment: .leading, spacing: contentSpacing) {
+            header
+
+            if let quranText {
+                HStack {
+                    quranText.view(ofSize: .caption, alignment: .trailing)
+                        .foregroundColor(.secondaryLabel)
+                    Spacer(minLength: 0)
+                }
+                .environment(\.layoutDirection, .rightToLeft)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .padding(.horizontal, cardPadding)
+        .padding(.top, cardPadding)
+        .padding(.bottom, contentSpacing)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
 
     private var header: some View {
         HStack {

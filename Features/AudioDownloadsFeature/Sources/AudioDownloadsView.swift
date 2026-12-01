@@ -42,7 +42,7 @@ private struct AudioDownloadsViewUI: View {
         let downloadedItems = items.filter(\.canDelete)
         // The hint sits under the first section shown, while streaming is off.
         let streamHint = showsStreamHint ? l("audio-manager.stream-hint") : nil
-        NoorList {
+        NoorList(selectsRowsOnMac: true) {
             AudioDownloadsSection(
                 title: l("reciters.downloaded"),
                 footer: streamHint,

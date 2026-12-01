@@ -49,7 +49,7 @@ private struct AyahSetContentView: View {
     }
 
     private var ayahList: some View {
-        NoorList {
+        NoorList(selectsRowsOnMac: true) {
             Section {
                 NoorListRows(
                     viewModel.content.ayahs.map(SelfIdentifiable.init),

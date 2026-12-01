@@ -50,7 +50,7 @@ private struct BookmarksViewUI: View {
             if bookmarks.isEmpty {
                 noData
             } else {
-                NoorList {
+                NoorList(selectsRowsOnMac: true) {
                     NoorSection(bookmarks, onDelete: deleteAction) { bookmark in
                         listItem(bookmark)
                     }
