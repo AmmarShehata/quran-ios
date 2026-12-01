@@ -14,7 +14,17 @@ public struct CloseButton: View {
 
     public init() { }
 
+    /// On Mac the sheet closes from its footer instead, so the button shows nothing.
+    @ViewBuilder
     public var body: some View {
+        if !ProcessInfo.processInfo.isMacCatalystApp {
+            button
+        }
+    }
+
+    // MARK: Private
+
+    private var button: some View {
         Button {
             dismiss()
         } label: {

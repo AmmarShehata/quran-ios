@@ -17,7 +17,12 @@ final class ThemeSettingsController<V: View>: UIHostingController<V> {
         super.viewDidLoad()
         view.backgroundColor = nil
 
-        if let sheetPresentationController {
+        if ProcessInfo.processInfo.isMacCatalystApp {
+            // The sheet keeps the size macOS gives it, and closes from the footer.
+            setSheetDismissAction(.done) { [weak self] in
+                self?.dismiss(animated: true)
+            }
+        } else if let sheetPresentationController {
             sheetPresentationController.prefersGrabberVisible = true
             sheetPresentationController.prefersEdgeAttachedInCompactHeight = true
             sheetPresentationController.widthFollowsPreferredContentSizeWhenEdgeAttached = true
@@ -37,7 +42,10 @@ final class ThemeSettingsController<V: View>: UIHostingController<V> {
 
     override func preferredContentSizeDidChange(forChildContentContainer container: UIContentContainer) {
         super.preferredContentSizeDidChange(forChildContentContainer: container)
-        preferredContentSize = container.preferredContentSize
+        // On Mac the footer sits below the scroll view, so the sheet makes room for it too.
+        var size = container.preferredContentSize
+        size.height += additionalSafeAreaInsets.bottom
+        preferredContentSize = size
     }
 }
 

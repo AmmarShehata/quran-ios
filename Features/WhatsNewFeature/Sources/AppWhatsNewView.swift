@@ -61,6 +61,7 @@ struct AppWhatsNewView: View {
                 .macHoverHighlight(in: RoundedRectangle(cornerRadius: actionCornerRadius, style: .continuous))
         }
         .buttonStyle(.plain)
+        .macDefaultAction()
         .padding(.top, actionTopPadding)
         .padding(.horizontal, actionHorizontalPadding)
         .padding(.bottom, actionBottomPadding)
@@ -175,4 +176,17 @@ final class AppWhatsNewViewController: UIHostingController<AppWhatsNewView> {
         ],
         onContinue: {}
     )
+}
+
+private extension View {
+    /// On Mac, Continue is the sheet's default button, so Return continues. A hardware Return on iPad
+    /// does nothing, as before.
+    @ViewBuilder
+    func macDefaultAction() -> some View {
+        if ProcessInfo.processInfo.isMacCatalystApp {
+            keyboardShortcut(.defaultAction)
+        } else {
+            self
+        }
+    }
 }
