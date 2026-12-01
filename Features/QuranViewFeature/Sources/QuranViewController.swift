@@ -571,12 +571,16 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
     }
 
     private func updateTitle(_ pages: [Page]) {
-        // On Mac the bars float over the pages, whose own headers show this title.
-        let pages = ProcessInfo.processInfo.isMacCatalystApp ? [] : pages
+        // On Mac the title goes in the window's toolbar (the rail's bar), which also names the window.
+        let isMac = ProcessInfo.processInfo.isMacCatalystApp
+        let titleItem = isMac ? navigationItem : quranView?.navigationItem
         if pages.isEmpty {
             if #available(iOS 26.0, *) {
-                quranView?.navigationItem.attributedTitle = nil
-                quranView?.navigationItem.subtitle = nil
+                titleItem?.attributedTitle = nil
+                titleItem?.subtitle = nil
+                if isMac {
+                    navigationItem.title = nil
+                }
             } else {
                 titleView?.firstLine = ""
                 titleView?.secondLine = ""
@@ -589,10 +593,13 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
         let sura = suras.min()!
         let suraReference: MultipartText = "\(sura: sura)"
         if #available(iOS 26.0, *) {
-            quranView?.navigationItem.attributedTitle = AttributedString(
+            titleItem?.attributedTitle = AttributedString(
                 suraReference.attributedString(ofSize: .subheadline)
             )
-            quranView?.navigationItem.subtitle = pageDescription
+            titleItem?.subtitle = pageDescription
+            if isMac {
+                navigationItem.title = suraReference.accessibilityText
+            }
         } else {
             titleView?.firstLineAttributedText = suraReference.attributedString(ofSize: .subheadline)
             titleView?.secondLine = pageDescription
