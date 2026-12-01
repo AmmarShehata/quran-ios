@@ -42,6 +42,7 @@ public enum NoorSystemImage: String {
     case mushafs = "books.vertical"
     case appearance = "circle.lefthalf.filled"
     case debug = "ant"
+    case appIcon = "app.dashed"
     case play = "play.fill"
     case stop = "stop.fill"
     case pause = "pause.fill"

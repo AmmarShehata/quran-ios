@@ -6,7 +6,6 @@
 //
 
 import AppDependencies
-import Localization
 import NoorUI
 import SettingsFeature
 import UIKit
@@ -82,7 +81,7 @@ public enum SettingsScene {
             windowScene.sizeRestrictions?.allowsFullScreen = false
         }
         #endif
-        window.rootViewController = rootViewController(selecting: pane)
+        window.rootViewController = SettingsWindowBuilder(container: container).build(selecting: pane)
         window.makeKeyAndVisible()
         return window
     }
@@ -92,17 +91,10 @@ public enum SettingsScene {
         guard let pane = pane(from: activity) else {
             return
         }
-        logger.info("Settings window: showing \(pane.rawValue)")
+        (window?.rootViewController as? SettingsWindowViewController)?.select(pane)
     }
 
     // MARK: Private
 
     private static let paneKey = "pane"
-
-    private static func rootViewController(selecting pane: SettingsPane) -> UIViewController {
-        let viewController = UIViewController()
-        viewController.title = lAndroid("menu_settings")
-        viewController.view.backgroundColor = .systemBackground
-        return viewController
-    }
 }

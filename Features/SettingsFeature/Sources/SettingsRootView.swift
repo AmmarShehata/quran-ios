@@ -13,6 +13,7 @@ import UIx
 
 struct SettingsRootView: View {
     @StateObject var viewModel: SettingsRootViewModel
+    let showsPaneLinks: Bool
 
     var body: some View {
         #if QURAN_SYNC
@@ -31,6 +32,7 @@ struct SettingsRootView: View {
             contactUs: { viewModel.contactUs() },
             openPrivacyPolicy: { viewModel.openPrivacyPolicy() },
             navigateToDiagnotics: { viewModel.navigateToDiagnotics() },
+            showsPaneLinks: showsPaneLinks,
             accountState: viewModel.accountState,
             syncActivity: viewModel.syncActivity,
             navigateToAccountSync: { viewModel.navigateToAccountSync() },
@@ -54,7 +56,8 @@ struct SettingsRootView: View {
             writeReview: { viewModel.writeReview() },
             contactUs: { viewModel.contactUs() },
             openPrivacyPolicy: { viewModel.openPrivacyPolicy() },
-            navigateToDiagnotics: { viewModel.navigateToDiagnotics() }
+            navigateToDiagnotics: { viewModel.navigateToDiagnotics() },
+            showsPaneLinks: showsPaneLinks
         )
         #endif
     }
@@ -86,6 +89,8 @@ private struct SettingsRootViewUI: View {
     let contactUs: Action
     let openPrivacyPolicy: Action
     let navigateToDiagnotics: Action
+    /// `false` in the Mac Settings window, where those screens are panes of their own.
+    var showsPaneLinks = true
 
     #if QURAN_SYNC
     let accountState: QuranComAccountState
@@ -119,7 +124,7 @@ private struct SettingsRootViewUI: View {
             NoorBasicSection {
                 AppearanceMenu(appearanceMode: $appearanceMode)
 
-                if let appIcon {
+                if showsPaneLinks, let appIcon {
                     NoorListItem(
                         image: .init(appIcon: appIcon, length: appIconPreviewLength),
                         title: .text(l("app_icon.title")),
@@ -130,38 +135,40 @@ private struct SettingsRootViewUI: View {
                 }
             }
 
-            NoorBasicSection {
-                NoorListItem(
-                    image: .init(.mushafs),
-                    title: .text(l("reading.selector.title")),
-                    accessory: .disclosureIndicator,
-                    action: .sync { navigateToReadingSelector() }
-                )
-            }
+            if showsPaneLinks {
+                NoorBasicSection {
+                    NoorListItem(
+                        image: .init(.mushafs),
+                        title: .text(l("reading.selector.title")),
+                        accessory: .disclosureIndicator,
+                        action: .sync { navigateToReadingSelector() }
+                    )
+                }
 
-            NoorBasicSection {
-                NoorListItem(
-                    image: .init(.audio),
-                    title: .text(l("audio.playback.title")),
-                    accessory: .disclosureIndicator,
-                    action: .sync { navigateToAudioPlayback() }
-                )
+                NoorBasicSection {
+                    NoorListItem(
+                        image: .init(.audio),
+                        title: .text(l("audio.playback.title")),
+                        accessory: .disclosureIndicator,
+                        action: .sync { navigateToAudioPlayback() }
+                    )
 
-                NoorListItem(
-                    image: .init(.downloads),
-                    title: .text(lAndroid("audio_manager")),
-                    accessory: .disclosureIndicator,
-                    action: .sync { navigateToAudioManager() }
-                )
-            }
+                    NoorListItem(
+                        image: .init(.downloads),
+                        title: .text(lAndroid("audio_manager")),
+                        accessory: .disclosureIndicator,
+                        action: .sync { navigateToAudioManager() }
+                    )
+                }
 
-            NoorBasicSection {
-                NoorListItem(
-                    image: .init(.translation),
-                    title: .text(lAndroid("prefs_translations")),
-                    accessory: .disclosureIndicator,
-                    action: .sync { navigateToTranslationsList() }
-                )
+                NoorBasicSection {
+                    NoorListItem(
+                        image: .init(.translation),
+                        title: .text(lAndroid("prefs_translations")),
+                        accessory: .disclosureIndicator,
+                        action: .sync { navigateToTranslationsList() }
+                    )
+                }
             }
 
             NoorBasicSection {
@@ -201,13 +208,15 @@ private struct SettingsRootViewUI: View {
                 )
             }
 
-            NoorBasicSection {
-                NoorListItem(
-                    image: .init(.debug),
-                    title: .text(l("diagnostics.title")),
-                    accessory: .disclosureIndicator,
-                    action: .sync { navigateToDiagnotics() }
-                )
+            if showsPaneLinks {
+                NoorBasicSection {
+                    NoorListItem(
+                        image: .init(.debug),
+                        title: .text(l("diagnostics.title")),
+                        accessory: .disclosureIndicator,
+                        action: .sync { navigateToDiagnotics() }
+                    )
+                }
             }
         }
         #if QURAN_SYNC

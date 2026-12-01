@@ -26,7 +26,9 @@ public struct SettingsBuilder {
 
     // MARK: Public
 
-    public func build(navigationController: UINavigationController) -> UIViewController {
+    /// - Parameter showsPaneLinks: Whether the list links to the screens the Mac Settings window
+    ///   shows as panes of their own (App Icon, Mushaf, Audio, Downloads, Translations, Diagnostics).
+    public func build(navigationController: UINavigationController, showsPaneLinks: Bool = true) -> UIViewController {
         #if QURAN_SYNC
         let viewModel = SettingsRootViewModel(
             analytics: container.analytics,
@@ -58,7 +60,7 @@ public struct SettingsBuilder {
             navigationController: navigationController
         )
         #endif
-        let view = SettingsRootView(viewModel: viewModel)
+        let view = SettingsRootView(viewModel: viewModel, showsPaneLinks: showsPaneLinks)
         let viewController = UIHostingController(rootView: view)
         viewController.title = lAndroid("menu_settings")
         return viewController
