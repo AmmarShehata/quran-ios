@@ -33,9 +33,6 @@ final class AyahNotesViewController: UIHostingController<AyahNotesView>, NoteEdi
 
         configureTitle()
         navigationItem.largeTitleDisplayMode = .never
-        navigationItem.leftBarButtonItem = NavigationBarButton.close { [weak self] in
-            self?.dismiss(animated: true)
-        }
         configureEditButton()
     }
 
@@ -45,6 +42,13 @@ final class AyahNotesViewController: UIHostingController<AyahNotesView>, NoteEdi
     }
 
     // MARK: Internal
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setSheetDismissAction(.close) { [weak self] in
+            self?.dismiss(animated: true)
+        }
+    }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)

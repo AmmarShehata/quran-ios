@@ -16,7 +16,6 @@ final class BookmarkAyahsViewController: UIHostingController<BookmarkAyahsView> 
         super.init(rootView: BookmarkAyahsView(viewModel: viewModel))
         configureTitle(for: viewModel.verses)
         navigationItem.largeTitleDisplayMode = .never
-        configureDoneButton()
     }
 
     @available(*, unavailable)
@@ -25,6 +24,11 @@ final class BookmarkAyahsViewController: UIHostingController<BookmarkAyahsView> 
     }
 
     // MARK: Internal
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        configureDoneButton()
+    }
 
     static func title(for verses: [AyahNumber]) -> MultipartText? {
         guard let start = verses.first, let end = verses.last else {
@@ -47,7 +51,7 @@ final class BookmarkAyahsViewController: UIHostingController<BookmarkAyahsView> 
     }
 
     private func configureDoneButton() {
-        navigationItem.rightBarButtonItem = NavigationBarButton.done { [weak self] in
+        setSheetDismissAction(.done) { [weak self] in
             self?.dismiss(animated: true)
         }
     }

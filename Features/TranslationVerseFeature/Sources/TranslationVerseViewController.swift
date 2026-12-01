@@ -183,7 +183,7 @@ extension TranslationVerseViewController: MoreMenuListener {
     private func presentTranslationsSelection() {
         let controller = translationsSelectionBuilder.build()
         let navigationController = TranslationsSelectionNavigationController(rootViewController: controller)
-        controller.navigationItem.leftBarButtonItem = NavigationBarButton.close { [weak self] in
+        controller.setSheetDismissAction(.close) { [weak self] in
             self?.onTranslationsSelectionDoneTapped()
         }
         present(navigationController, animated: true, completion: nil)

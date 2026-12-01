@@ -82,10 +82,6 @@ final class NoteEditorViewController: BaseViewController, UIAdaptivePresentation
     }
 
     private func buildNavigationController(rootViewController: UIViewController, note: EditableNote) -> UINavigationController {
-        let doneButton = NavigationBarButton.done { [weak self] in
-            self?.done()
-        }
-
         let title: MultipartText = "\(ayahRanges: note.ayahRanges)"
         let titleLabel = UILabel()
         titleLabel.attributedText = title.attributedString(ofSize: .body)
@@ -94,7 +90,10 @@ final class NoteEditorViewController: BaseViewController, UIAdaptivePresentation
 
         rootViewController.navigationItem.largeTitleDisplayMode = .never
         rootViewController.navigationItem.titleView = titleLabel
-        rootViewController.navigationItem.rightBarButtonItem = doneButton
+        // Return types a newline in the note, so ⌘Return saves on Mac.
+        rootViewController.setSheetDismissAction(.done, confirmKey: .commandReturn) { [weak self] in
+            self?.done()
+        }
 
         let navigationController = UINavigationController(rootViewController: rootViewController)
         let themeStyle = ThemeService.shared.themeStyle

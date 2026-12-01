@@ -270,7 +270,7 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
 
     func presentTranslationsSelection(_ viewController: UIViewController) {
         let translationsNavigationController = TranslationsSelectionNavigationController(rootViewController: viewController)
-        viewController.navigationItem.leftBarButtonItem = NavigationBarButton.close { [weak self] in
+        viewController.setSheetDismissAction(.close) { [weak self] in
             self?.onTranslationsSelectionDoneTapped()
         }
         present(translationsNavigationController, animated: true, completion: nil)
@@ -319,7 +319,8 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
     }
 
     private func presentPageSheet(_ viewController: UIViewController) {
-        if let sheet = viewController.sheetPresentationController {
+        // On Mac, sheets keep the size macOS gives them.
+        if !ProcessInfo.processInfo.isMacCatalystApp, let sheet = viewController.sheetPresentationController {
             sheet.detents = [.medium(), .large()]
             sheet.prefersGrabberVisible = true
         }
@@ -334,12 +335,13 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
     }
 
     func presentTranslatedVerse(_ viewController: UIViewController, didDismiss: @escaping () -> Void) {
-        if let sheet = viewController.sheetPresentationController {
+        // On Mac, sheets keep the size macOS gives them.
+        if !ProcessInfo.processInfo.isMacCatalystApp, let sheet = viewController.sheetPresentationController {
             sheet.detents = [.medium(), .large()]
             sheet.prefersGrabberVisible = true
         }
         if let navigationController = viewController as? UINavigationController {
-            navigationController.visibleViewController?.navigationItem.leftBarButtonItem = NavigationBarButton.close { [weak self] in
+            navigationController.visibleViewController?.setSheetDismissAction(.close) { [weak self] in
                 self?.dismiss(animated: true)
             }
         }
