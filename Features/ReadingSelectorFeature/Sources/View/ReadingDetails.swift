@@ -82,6 +82,7 @@ struct ReadingDetails<Value: Hashable, ImageView: View>: View {
             NoorSystemImage.closeCircle.image
         }
         .accentColor(.label)
+        .macFramelessButton(hoverIn: Circle())
     }
 
     private var setCurrentMushafButton: some View {

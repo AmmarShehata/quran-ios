@@ -41,6 +41,7 @@ private struct ThemeStyleOptionView: View {
             }
             .shadow(color: .secondaryLabel, radius: 1)
         }
+        .macFramelessButton(hoverIn: RoundedRectangle(cornerRadius: cornerRadius))
         .environment(\.themeStyle, themeStyle)
     }
 }

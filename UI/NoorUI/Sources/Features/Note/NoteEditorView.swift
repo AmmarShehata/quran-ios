@@ -138,6 +138,7 @@ private struct NoteEditorContent: View {
                 } label: {
                     NoteCircle(color: color.color, selected: color == note.selectedColor)
                 }
+                .macFramelessButton(hoverIn: Circle())
             }
         }
         .frame(maxWidth: .infinity)

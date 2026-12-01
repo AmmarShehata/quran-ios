@@ -105,6 +105,7 @@ struct FontSizeStepper: View {
                 .frame(maxWidth: .infinity)
         }
         .tint(.label)
+        .macFramelessButton(hoverIn: RoundedRectangle(cornerRadius: cornerRadius))
     }
 
     /// Shows the dots briefly, then hides them after `hideDelay` seconds.

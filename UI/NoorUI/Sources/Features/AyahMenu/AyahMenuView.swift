@@ -531,6 +531,7 @@ struct NoteCircles: View {
                     action: { await tapped(color) },
                     label: { NoteCircle(color: color.color, selected: color == selectedColor) }
                 )
+                .macFramelessButton(hoverIn: Circle())
                 .accessibilityLabel(color.localizedName)
                 .accessibilityAddTraits(color == selectedColor ? .isSelected : [])
             }

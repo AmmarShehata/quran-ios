@@ -23,6 +23,7 @@ public struct CloseButton: View {
                 .font(.title)
                 .foregroundStyle(Color.systemGray, Color.systemGray5)
         }
+        .macFramelessButton(hoverIn: Circle())
         .accessibilityLabel(l("button.close"))
     }
 }
