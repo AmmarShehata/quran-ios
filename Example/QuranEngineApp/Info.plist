@@ -24,7 +24,11 @@
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
+#ifdef QURAN_MAC_SCENES
+		<true/>
+#else
 		<false/>
+#endif
 		<key>UISceneConfigurations</key>
 		<dict>
 			<key>UIWindowSceneSessionRoleApplication</key>

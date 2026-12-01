@@ -17,6 +17,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = (scene as? UIWindowScene) else { return }
+        if refuseDuplicate(session: session, connectionOptions: connectionOptions) {
+            return
+        }
 
         let window = UIWindow(windowScene: windowScene)
         window.overrideUserInterfaceStyle = ThemeService.shared.userInterfaceStyle
@@ -73,4 +76,27 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     private var launchStartup: LaunchStartup?
     private let container = Container.shared
+
+    /// Destroys a second main scene, brings the existing main window forward, and hands it any link.
+    private func refuseDuplicate(session: UISceneSession, connectionOptions: UIScene.ConnectionOptions) -> Bool {
+        let others = UIApplication.shared.connectedScenes.filter { $0.session != session }
+        guard MainSceneGuard.isDuplicate(
+            connectingConfigurationName: session.configuration.name,
+            otherConnectedConfigurationNames: others.map(\.session.configuration.name)
+        ) else {
+            return false
+        }
+        UIApplication.shared.requestSceneSessionDestruction(session, options: nil)
+        guard let existing = others.first(where: { $0.session.configuration.name == MainSceneGuard.configurationName }) else {
+            return true
+        }
+        // Only the Mac supports a second scene, and it runs iOS 26 APIs.
+        if #available(iOS 17.0, *) {
+            UIApplication.shared.activateSceneSession(for: UISceneSessionActivationRequest(session: existing.session))
+        }
+        if let urlContext = connectionOptions.urlContexts.first {
+            (existing.delegate as? SceneDelegate)?.launchStartup?.handleIncomingUrl(urlContext: urlContext)
+        }
+        return true
+    }
 }

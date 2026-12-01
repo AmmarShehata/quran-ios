@@ -25,6 +25,8 @@ public enum MacMenu {
         }
         builder.remove(menu: .format)
         builder.remove(menu: .find)
+        // One main window; Settings opens its own with ⌘,.
+        builder.remove(menu: .newScene)
 
         builder.insertSibling(settingsMenu, afterMenu: .about)
         builder.insertChild(viewMenu, atStartOfMenu: .view)
