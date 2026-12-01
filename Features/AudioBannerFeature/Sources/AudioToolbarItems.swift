@@ -86,7 +86,7 @@ public final class AudioToolbarItems {
     }
 
     private func update() {
-        guard #available(iOS 27.1, *), let layout else {
+        guard #available(iOS 26.0, *), let layout else {
             content = nil
             setItems([])
             return

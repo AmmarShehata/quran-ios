@@ -25,7 +25,7 @@ enum AudioToolbarAction: Equatable {
 
 /// Makes the bar items for an audio banner state. Icon-only items get a VoiceOver label and a titled entry for the
 /// menu that collects items when the bar runs out of room.
-@available(iOS 27.1, *)
+@available(iOS 26.0, *)
 @MainActor
 struct AudioToolbarItemFactory {
     // MARK: Internal
@@ -69,8 +69,10 @@ struct AudioToolbarItemFactory {
         case .downloading:
             [[progressItem()]]
         }
-        for item in groups.joined() {
-            item.axisBehavior = .verticalPreferred
+        if #available(iOS 27.1, *) {
+            for item in groups.joined() {
+                item.axisBehavior = .verticalPreferred
+            }
         }
         return Array(groups.joined(separator: [UIBarButtonItem.fixedSpace()]))
     }
@@ -93,7 +95,7 @@ struct AudioToolbarItemFactory {
     ) -> UIBarButtonItem {
         let perform = perform
         let item = NavigationBarButton.secondary(image: image, accessibilityLabel: title) { perform(action) }
-        if highPriority {
+        if highPriority, #available(iOS 27.0, *) {
             item.visibilityPriority = .high
         }
         return item

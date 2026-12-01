@@ -13,8 +13,8 @@ final class AudioToolbarItemFactoryTests: XCTestCase {
     // MARK: Internal
 
     override func setUpWithError() throws {
-        guard #available(iOS 27.1, *) else {
-            throw XCTSkip("Vertical bar items need iOS 27.1.")
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("Bar items need iOS 26.")
         }
     }
 
@@ -60,7 +60,7 @@ final class AudioToolbarItemFactoryTests: XCTestCase {
     }
 
     func test_pausing_updatesThePlayPauseItemInPlace() throws {
-        guard #available(iOS 27.1, *) else { return }
+        guard #available(iOS 26.0, *) else { return }
         let item = playPauseItem
 
         AudioToolbarItemFactory.update(playPauseItem: item, paused: true)
@@ -87,8 +87,8 @@ final class AudioToolbarItemFactoryTests: XCTestCase {
     private lazy var playPauseItem = NavigationBarButton.secondary(image: .pause, accessibilityLabel: lAndroid("pause")) { }
 
     private func makeItems(_ state: AudioBannerState, layout: AudioToolbarLayout) throws -> [UIBarButtonItem] {
-        guard #available(iOS 27.1, *) else {
-            throw XCTSkip("Vertical bar items need iOS 27.1.")
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("Bar items need iOS 26.")
         }
         let factory = AudioToolbarItemFactory { [weak self] in self?.performed.append($0) }
         return factory.items(
