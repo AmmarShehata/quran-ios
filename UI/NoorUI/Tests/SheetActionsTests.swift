@@ -90,4 +90,53 @@ final class SheetActionsTests: XCTestCase {
         XCTAssertGreaterThan(controller.additionalSafeAreaInsets.bottom, 0)
         XCTAssertEqual(controller.additionalSafeAreaInsets.bottom, footer.frame.height, accuracy: 0.5)
     }
+
+    func test_onMac_keyFromAChildController_runsTheOwnersAction() {
+        let controller = UIViewController()
+        let child = UIViewController()
+        controller.addChild(child)
+        controller.view.addSubview(child.view)
+        child.didMove(toParent: controller)
+        var count = 0
+        controller.setSheetDismissAction(.close, isMac: true) { count += 1 }
+
+        // UIKit sends the command to the first controller in the chain, which may be a child.
+        let escape = controller.keyCommands?.first { $0.input == UIKeyCommand.inputEscape }
+        child.perform(escape?.action, with: escape)
+
+        XCTAssertEqual(count, 1)
+    }
+
+    func test_onMac_keyIsIgnoredWhileTheSheetPresentsAnother() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let controller = UIViewController()
+        let navigation = UINavigationController(rootViewController: controller)
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        var count = 0
+        controller.setSheetDismissAction(.close, isMac: true) { count += 1 }
+        let top = UIViewController()
+        navigation.present(top, animated: false)
+
+        // A key the top sheet doesn't handle travels from it to the sheet below.
+        let returnCommand = controller.keyCommands?.first { $0.input == "\r" }
+        top.perform(returnCommand?.action, with: returnCommand)
+
+        XCTAssertEqual(count, 0)
+        navigation.dismiss(animated: false)
+        window.isHidden = true
+    }
+
+    func test_onMac_footerStaysAboveContentAddedLater() {
+        let controller = UIViewController()
+        controller.setSheetDismissAction(.close, isMac: true) { }
+
+        // SwiftUI inserts its platform views (a List's collection view) after the footer.
+        controller.view.addSubview(UIView())
+        controller.view.frame = CGRect(x: 0, y: 0, width: 400, height: 600)
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+
+        XCTAssertTrue(controller.view.subviews.last === controller.children.first?.view)
+    }
 }

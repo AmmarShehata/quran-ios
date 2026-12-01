@@ -166,9 +166,35 @@ extension UIViewController {
         additionalSafeAreaInsets.bottom = 0
     }
 
+    /// UIKit sends the command to the first controller in the responder chain, which can be a child of the
+    /// sheet's content or a sheet presented over it, so this finds the controller that owns the command.
+    /// While that controller presents something, a key the top controller didn't handle does nothing here.
     @objc
     private func runMacSheetFooterAction(_ sender: UIKeyCommand) {
-        macSheetFooter?.action?()
+        var responder: UIResponder? = self
+        while let current = responder {
+            if let owner = current as? UIViewController,
+               let footer = owner.macSheetFooter,
+               footer.dismissKeyCommands.contains(sender)
+            {
+                if !owner.isPresentingAnother {
+                    footer.action?()
+                }
+                return
+            }
+            responder = current.next
+        }
+    }
+
+    private var isPresentingAnother: Bool {
+        var root = self
+        while let parent = root.parent {
+            root = parent
+        }
+        guard let presented = root.presentedViewController ?? presentedViewController else {
+            return false
+        }
+        return !presented.isBeingDismissed
     }
 }
 
@@ -183,6 +209,7 @@ final class MacSheetFooterHostingController: UIHostingController<MacSheetFooter>
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .clear
+        view.layer.zPosition = 1
         if #available(iOS 16.4, *) {
             // The parent's safe area already includes this footer; don't pad the footer by itself.
             safeAreaRegions = []
@@ -194,6 +221,8 @@ final class MacSheetFooterHostingController: UIHostingController<MacSheetFooter>
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        // SwiftUI content adds its platform views, such as a List's collection view, after the footer.
+        view.superview?.bringSubviewToFront(view)
         let height = view.bounds.height
         if let parent, parent.additionalSafeAreaInsets.bottom != height {
             parent.additionalSafeAreaInsets.bottom = height
