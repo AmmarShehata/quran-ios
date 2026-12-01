@@ -47,10 +47,23 @@ enum NoorListSelection {
     }
 }
 
-/// Rows of a Mac `NoorList` register their actions here by id while they are on screen.
+/// Holds a row's latest action, which the row updates on every render, so the list never runs a closure that
+/// captured an older item.
+@MainActor
+final class NoorListActionBox {
+    init(_ action: Action? = nil) {
+        self.action = action
+    }
+
+    var action: Action?
+}
+
+/// Rows of a Mac `NoorList` register their actions here by id.
 ///
-/// A row registers with its own token, so a row that leaves after another row with the same id arrived,
-/// such as a translation moving between sections, doesn't remove the new row's actions.
+/// A row's delete stays registered while it is off screen, so ⌫ deletes a whole selection, even the part
+/// scrolled away. Open and the own-menu mark only matter for the row under the pointer, so they leave with the
+/// row. Those register with the row's own token, so a row that leaves after another row with the same id
+/// arrived, such as a translation moving between sections, doesn't remove the new row's.
 @MainActor
 final class NoorListRowRegistry {
     // MARK: Internal
@@ -58,10 +71,10 @@ final class NoorListRowRegistry {
     var rows: [AnyHashable: NoorListRowActions] {
         var rows: [AnyHashable: NoorListRowActions] = [:]
         for (id, delete) in deletes {
-            rows[id, default: NoorListRowActions()].delete = delete.value
+            rows[id, default: NoorListRowActions()].delete = delete.action
         }
         for (id, open) in opens {
-            rows[id, default: NoorListRowActions()].open = open.value
+            rows[id, default: NoorListRowActions()].open = open.value.action
         }
         for id in ownMenus.keys {
             rows[id, default: NoorListRowActions()].hasOwnMenu = true
@@ -69,17 +82,11 @@ final class NoorListRowRegistry {
         return rows
     }
 
-    func setDelete(_ delete: Action?, for id: AnyHashable, token: UUID) {
-        deletes[id] = Registration(token: token, value: delete)
+    func setDelete(_ delete: NoorListActionBox, for id: AnyHashable) {
+        deletes[id] = delete
     }
 
-    func removeDelete(for id: AnyHashable, token: UUID) {
-        if deletes[id]?.token == token {
-            deletes[id] = nil
-        }
-    }
-
-    func setOpen(_ open: @escaping Action, for id: AnyHashable, token: UUID) {
+    func setOpen(_ open: NoorListActionBox, for id: AnyHashable, token: UUID) {
         opens[id] = Registration(token: token, value: open)
     }
 
@@ -106,37 +113,102 @@ final class NoorListRowRegistry {
         let value: Value
     }
 
-    private var deletes: [AnyHashable: Registration<Action?>] = [:]
-    private var opens: [AnyHashable: Registration<Action>] = [:]
+    private var deletes: [AnyHashable: NoorListActionBox] = [:]
+    private var opens: [AnyHashable: Registration<NoorListActionBox>] = [:]
     private var ownMenus: [AnyHashable: Registration<Void>] = [:]
 }
 
-/// Whether a text field or text view is editing, so ⌫ edits text rather than deleting the selected rows.
+/// Finds the hosting view's controller, so ⌫ does nothing to the list while a sheet or popover covers it.
+@MainActor
+final class NoorListHost {
+    weak var view: UIView?
+
+    var isCoveredByPresentation: Bool {
+        var responder = view?.next
+        while let current = responder, !(current is UIViewController) {
+            responder = current.next
+        }
+        return (responder as? UIViewController)?.isPresentingAnother ?? false
+    }
+}
+
+struct NoorListHostView: UIViewRepresentable {
+    let host: NoorListHost
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        host.view = view
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        host.view = view
+    }
+}
+
+/// Whether a text field or text view is first responder, so ⌫ edits its text rather than deleting the selected
+/// rows. It reads the first responder when it starts and after every begin or end of editing.
 @MainActor
 final class NoorListTextEditingObserver: ObservableObject {
     // MARK: Lifecycle
 
-    init(center: NotificationCenter = .default) {
-        let begin = Publishers.Merge(
+    init(
+        center: NotificationCenter = .default,
+        isEditingText: @escaping @MainActor () -> Bool = NoorListTextEditingObserver.firstResponderIsEditingText
+    ) {
+        self.isEditingText = isEditingText
+        isEditing = isEditingText()
+        cancellable = Publishers.MergeMany(
             center.publisher(for: UITextField.textDidBeginEditingNotification),
-            center.publisher(for: UITextView.textDidBeginEditingNotification)
-        ).map { _ in true }
-        let end = Publishers.Merge(
+            center.publisher(for: UITextView.textDidBeginEditingNotification),
             center.publisher(for: UITextField.textDidEndEditingNotification),
             center.publisher(for: UITextView.textDidEndEditingNotification)
-        ).map { _ in false }
-        cancellable = begin.merge(with: end)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] in self?.isEditing = $0 }
+        )
+        // The next turn, once the responder change that posted it has finished.
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self] _ in
+            guard let self else {
+                return
+            }
+            isEditing = self.isEditingText()
+        }
     }
 
     // MARK: Internal
 
-    @Published private(set) var isEditing = false
+    @Published private(set) var isEditing: Bool
+
+    static func firstResponderIsEditingText() -> Bool {
+        FirstResponder.found = nil
+        UIApplication.shared.sendAction(#selector(UIResponder.noorListFindFirstResponder), to: nil, from: nil, for: nil)
+        defer { FirstResponder.found = nil }
+        switch FirstResponder.found {
+        case is UITextField:
+            return true
+        case let textView as UITextView:
+            return textView.isEditable
+        default:
+            return false
+        }
+    }
 
     // MARK: Private
 
+    private let isEditingText: @MainActor () -> Bool
     private var cancellable: AnyCancellable?
+}
+
+@MainActor
+private enum FirstResponder {
+    weak static var found: UIResponder?
+}
+
+extension UIResponder {
+    @objc
+    fileprivate func noorListFindFirstResponder() {
+        FirstResponder.found = self
+    }
 }
 
 public extension View {
@@ -153,12 +225,14 @@ private struct NoorListRowOpenModifier: ViewModifier {
     @Environment(\.noorListRowRegistry) private var registry
     @Environment(\.noorListRowID) private var id
     @State private var token = UUID()
+    @State private var box = NoorListActionBox()
 
     func body(content: Content) -> some View {
-        content
+        box.action = open
+        return content
             .onAppear {
                 if let id {
-                    registry?.setOpen(open, for: id, token: token)
+                    registry?.setOpen(box, for: id, token: token)
                 }
             }
             .onDisappear {
@@ -169,24 +243,25 @@ private struct NoorListRowOpenModifier: ViewModifier {
     }
 }
 
-/// Tags a `NoorListRows` row with its id in a Mac `NoorList` that selects rows, and registers its delete.
+/// Tags a `NoorListRows` row with its id in a Mac `NoorList` that selects rows, and registers its delete,
+/// which is `nil` while the row can't be deleted or is being deleted.
 struct NoorListSelectableRow: ViewModifier {
     let id: AnyHashable
     let delete: Action?
 
     @Environment(\.noorListIsSelectable) private var isSelectable
     @Environment(\.noorListRowRegistry) private var registry
-    @State private var token = UUID()
+    @State private var box = NoorListActionBox()
 
     func body(content: Content) -> some View {
         if isSelectable {
+            let _ = box.action = delete
             content
                 .tag(id)
                 .environment(\.noorListRowID, id)
                 .environment(\.noorListSelectsRows, true)
-                .onAppear { registry?.setDelete(delete, for: id, token: token) }
-                .onChange(of: delete == nil) { _ in registry?.setDelete(delete, for: id, token: token) }
-                .onDisappear { registry?.removeDelete(for: id, token: token) }
+                // Not removed on disappear: a selected row scrolled away still deletes with the selection.
+                .onAppear { registry?.setDelete(box, for: id) }
         } else {
             content
         }

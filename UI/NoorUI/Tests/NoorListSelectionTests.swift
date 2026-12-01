@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import NoorUI
 
@@ -63,29 +64,91 @@ final class NoorListSelectionTests: XCTestCase {
     func test_registry_mergesEachRowsDeleteAndOpen() {
         let registry = NoorListRowRegistry()
         let token = UUID()
-        registry.setDelete({}, for: "a", token: token)
-        registry.setOpen({}, for: "a", token: token)
-        registry.setOpen({}, for: "b", token: token)
+        registry.setDelete(NoorListActionBox {}, for: "a")
+        registry.setOpen(NoorListActionBox {}, for: "a", token: token)
+        registry.setOpen(NoorListActionBox {}, for: "b", token: token)
 
         XCTAssertNotNil(registry.rows["a"]?.delete)
         XCTAssertNotNil(registry.rows["a"]?.open)
         XCTAssertNil(registry.rows["b"]?.delete)
+    }
 
-        registry.removeDelete(for: "a", token: token)
-        registry.removeOpen(for: "a", token: token)
-        XCTAssertNil(registry.rows["a"])
+    func test_registry_usesTheRowsLatestActions() {
+        // A row's item can change in place, like a translation after an upgrade, so its closures change too.
+        var ran: [String] = []
+        let registry = NoorListRowRegistry()
+        let delete = NoorListActionBox { ran.append("old delete") }
+        let open = NoorListActionBox { ran.append("old open") }
+        registry.setDelete(delete, for: "a")
+        registry.setOpen(open, for: "a", token: UUID())
+
+        delete.action = { ran.append("new delete") }
+        open.action = { ran.append("new open") }
+        registry.rows["a"]?.delete?()
+        registry.rows["a"]?.open?()
+
+        XCTAssertEqual(ran, ["new delete", "new open"])
     }
 
     func test_registry_keepsTheRowThatArrivedAfterAnotherWithTheSameID() {
-        // A translation moving between sections appears in its new section before it leaves its old one.
+        // A row can appear in its new place before its old one leaves.
         let registry = NoorListRowRegistry()
         let oldRow = UUID()
         let newRow = UUID()
-        registry.setDelete({}, for: "a", token: oldRow)
-        registry.setDelete({}, for: "a", token: newRow)
+        registry.setOpen(NoorListActionBox {}, for: "a", token: oldRow)
+        registry.setOpen(NoorListActionBox {}, for: "a", token: newRow)
 
-        registry.removeDelete(for: "a", token: oldRow)
+        registry.removeOpen(for: "a", token: oldRow)
 
-        XCTAssertNotNil(registry.rows["a"]?.delete)
+        XCTAssertNotNil(registry.rows["a"]?.open)
+    }
+
+    func test_textEditing_startsFromTheCurrentFirstResponder() {
+        let observer = NoorListTextEditingObserver(center: NotificationCenter(), isEditingText: { true })
+
+        XCTAssertTrue(observer.isEditing)
+    }
+
+    func test_textEditing_rereadsTheFirstResponderOnEachNotification() async {
+        let center = NotificationCenter()
+        var isEditingText = true
+        let observer = NoorListTextEditingObserver(center: center, isEditingText: { isEditingText })
+
+        // Another field ending doesn't end editing while a field is still first responder.
+        center.post(name: UITextField.textDidEndEditingNotification, object: nil)
+        await drainMainQueue()
+        XCTAssertTrue(observer.isEditing)
+
+        isEditingText = false
+        center.post(name: UITextView.textDidEndEditingNotification, object: nil)
+        await drainMainQueue()
+        XCTAssertFalse(observer.isEditing)
+    }
+
+    func test_deleteKey_isBlockedWhileTheListsControllerPresentsAnother() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let controller = UIViewController()
+        let navigation = UINavigationController(rootViewController: controller)
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        let listView = UIView()
+        controller.view.addSubview(listView)
+        let host = NoorListHost()
+        host.view = listView
+        XCTAssertFalse(host.isCoveredByPresentation)
+
+        navigation.present(UIViewController(), animated: false)
+
+        XCTAssertTrue(host.isCoveredByPresentation)
+        navigation.dismiss(animated: false)
+        window.isHidden = true
+    }
+
+    // MARK: Private
+
+    private func drainMainQueue() async {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
     }
 }

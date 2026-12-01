@@ -58,6 +58,7 @@ public struct NoorList<Content: View>: View {
     @State private var selection: Set<AnyHashable> = []
     @State private var registry = NoorListRowRegistry()
     @StateObject private var textEditing = NoorListTextEditingObserver()
+    @State private var host = NoorListHost()
 
     @ViewBuilder
     private var selectableList: some View {
@@ -87,9 +88,12 @@ public struct NoorList<Content: View>: View {
     }
 
     /// ⌫ deletes the selected rows. It stays off while text is being edited, such as in a search field or a
-    /// sheet over the list, so the key edits the text there.
+    /// sheet over the list, so the key edits the text there, and does nothing while a sheet covers the list.
     private var deleteKey: some View {
         Button(l("button.delete")) {
+            guard !host.isCoveredByPresentation else {
+                return
+            }
             NoorListSelection.deletions(for: selection, in: registry.rows).forEach { $0() }
             selection.removeAll()
         }
@@ -99,6 +103,7 @@ public struct NoorList<Content: View>: View {
         .frame(width: 0, height: 0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .background(NoorListHostView(host: host))
     }
 
     @ViewBuilder

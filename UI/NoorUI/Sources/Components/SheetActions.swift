@@ -186,7 +186,8 @@ extension UIViewController {
         }
     }
 
-    private var isPresentingAnother: Bool {
+    /// Whether this controller, or the container it sits in, presents a sheet or popover that isn't leaving.
+    var isPresentingAnother: Bool {
         var root = self
         while let parent = root.parent {
             root = parent
