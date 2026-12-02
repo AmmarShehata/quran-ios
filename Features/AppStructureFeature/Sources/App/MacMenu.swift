@@ -105,13 +105,13 @@ public enum MacMenu {
             UIKeyCommand(
                 title: l("translation.verse.next"),
                 action: #selector(QuranMenuCommands.playNextVerse(_:)),
-                input: UIKeyCommand.inputLeftArrow,
+                input: UIKeyCommand.inputRightArrow,
                 modifierFlags: .command
             ),
             UIKeyCommand(
                 title: l("translation.verse.previous"),
                 action: #selector(QuranMenuCommands.playPreviousVerse(_:)),
-                input: UIKeyCommand.inputRightArrow,
+                input: UIKeyCommand.inputLeftArrow,
                 modifierFlags: .command
             ),
             UIKeyCommand(
