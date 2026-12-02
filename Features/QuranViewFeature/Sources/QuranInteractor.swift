@@ -133,6 +133,8 @@ final class QuranInteractor: WordPointerListener, ContentListener, NoteEditorLis
 
     var canTogglePlayPause: Bool { audioBanner?.canTogglePlayPause ?? false }
 
+    var canStopAudio: Bool { audioBanner?.canStop ?? false }
+
     func togglePlayPauseFromKeyboard() {
         audioBanner?.togglePlayPauseFromKeyboard()
     }

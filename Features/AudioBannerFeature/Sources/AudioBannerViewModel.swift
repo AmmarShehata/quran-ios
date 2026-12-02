@@ -95,6 +95,14 @@ public final class AudioBannerViewModel: ObservableObject {
         }
     }
 
+    /// Whether Stop has something to end: playback, or the download that comes before it.
+    public var canStop: Bool {
+        switch playingState {
+        case .playing, .paused, .downloading: true
+        case .stopped: false
+        }
+    }
+
     public func play(from: AyahNumber, to: AyahNumber?, repeatVerses: Bool) {
         logger.info("AudioBanner: playing from \(from) to \(String(describing: to))")
         analytics.playFrom(menu: true)
@@ -116,7 +124,11 @@ public final class AudioBannerViewModel: ObservableObject {
 
     public func stopFromKeyboard() {
         logger.info("AudioBanner: stop key pressed. State: \(playingState)")
-        stop()
+        if case .downloading = playingState {
+            Task { await cancelDownload() }
+        } else {
+            stop()
+        }
     }
 
     public func stepForwardFromKeyboard() {

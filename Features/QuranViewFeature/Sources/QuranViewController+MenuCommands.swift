@@ -22,9 +22,11 @@ extension QuranViewController: QuranMenuCommands {
         switch action {
         case #selector(showNextPage(_:)), #selector(showPreviousPage(_:)):
             return !isTypingOrPresenting && !(isVerticalArrow(sender) && interactor.quranMode == .translation)
-        case #selector(togglePlayback(_:)), #selector(stopPlayback(_:)),
-             #selector(playNextVerse(_:)), #selector(playPreviousVerse(_:)):
+        case #selector(togglePlayback(_:)), #selector(playNextVerse(_:)), #selector(playPreviousVerse(_:)):
             return !isTypingOrPresenting && interactor.canTogglePlayPause
+        case #selector(stopPlayback(_:)):
+            // Stop also cancels the download before playback, as the toolbar's button does.
+            return !isTypingOrPresenting && interactor.canStopAudio
         case #selector(toggleTranslation(_:)), #selector(showThemeSettings(_:)):
             return !isTypingOrPresenting
         case #selector(toggleTwoPages(_:)):
