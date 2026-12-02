@@ -48,7 +48,8 @@ private struct PreferredContentSizeMatchesScrollViewBody<ScrollViewContent: View
             DispatchQueue.main.async {
                 if let scrollView = self.view.firstScrollView() {
                     let height = scrollView.contentSize.height + self.containerSafeAreaHeight
-                    if height > self.preferredContentSize.height {
+                    // Follow the content both ways, so a popover shrinks when rows go away.
+                    if abs(height - self.preferredContentSize.height) > 0.5 {
                         self.preferredContentSize = CGSize(width: scrollView.contentSize.width, height: height)
                     }
                 }
