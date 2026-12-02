@@ -77,8 +77,9 @@ public enum SettingsScene {
         let window = UIWindow(windowScene: windowScene)
         window.overrideUserInterfaceStyle = ThemeService.shared.userInterfaceStyle
         container.appIconService().applyAccent(to: window)
-        windowScene.sizeRestrictions?.minimumSize = CGSize(width: 700, height: 500)
-        windowScene.sizeRestrictions?.maximumSize = CGSize(width: 1000, height: 1400)
+        // A fixed size, like most Mac settings windows; long panes scroll.
+        windowScene.sizeRestrictions?.minimumSize = fixedSize
+        windowScene.sizeRestrictions?.maximumSize = fixedSize
         #if targetEnvironment(macCatalyst)
         if #available(macCatalyst 16.0, *) {
             windowScene.sizeRestrictions?.allowsFullScreen = false
@@ -100,6 +101,7 @@ public enum SettingsScene {
     // MARK: Private
 
     private static let paneKey = "pane"
+    private static let fixedSize = CGSize(width: 720, height: 600)
 
     /// Opens a main window when the app would otherwise come up with none,
     /// as after quitting with only the Settings window open.
