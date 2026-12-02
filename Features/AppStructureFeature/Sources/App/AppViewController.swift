@@ -20,6 +20,8 @@
 
 import Crashing
 import FeaturesSupport
+import Localization
+import NoorUI
 import QuranKit
 import SettingsFeature
 import UIKit
@@ -64,6 +66,7 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
         #if targetEnvironment(macCatalyst)
         if #available(macCatalyst 18.0, *) {
             mode = .tabSidebar
+            sidebar.bottomBarView = makeSettingsBar()
         }
         #endif
         updateCrashContext(selectedIndex: selectedIndex)
@@ -163,6 +166,33 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
     private var previousTabOrientations: UIInterfaceOrientationMask?
 
     private let tabNames = ["home", "notes", "bookmarks", "search", "settings"]
+
+    /// A gear at the bottom of the Mac sidebar that opens the Settings window.
+    private func makeSettingsBar() -> UIView {
+        let title = lAndroid("menu_settings")
+        let button = UIButton(
+            configuration: .borderless(),
+            primaryAction: UIAction { [weak self] _ in self?.showSettings(nil) }
+        )
+        // Sized like the sidebar's tab icons; Mac buttons ignore a configuration's symbol size.
+        button.configuration?.image = NoorSystemImage.settings.uiImage?
+            .applyingSymbolConfiguration(UIImage.SymbolConfiguration(textStyle: .body, scale: .large))
+        // Neutral like the sidebar's other controls; the app tint is for selection.
+        button.configuration?.baseForegroundColor = .secondaryLabel
+        button.tintColor = .secondaryLabel
+        button.accessibilityLabel = title
+        button.toolTip = title
+        button.translatesAutoresizingMaskIntoConstraints = false
+
+        let bar = UIView()
+        bar.addSubview(button)
+        NSLayoutConstraint.activate([
+            button.leadingAnchor.constraint(equalTo: bar.layoutMarginsGuide.leadingAnchor),
+            button.topAnchor.constraint(equalTo: bar.layoutMarginsGuide.topAnchor),
+            button.bottomAnchor.constraint(equalTo: bar.layoutMarginsGuide.bottomAnchor),
+        ])
+        return bar
+    }
 
     private var visibleViewController: UIViewController? {
         presentedViewController ?? selectedViewController
