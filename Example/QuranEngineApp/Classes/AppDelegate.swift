@@ -39,6 +39,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             await container.readingResources.startLoadingResources()
         }
 
+        MacReopenHandler.install()
+
         return true
     }
 
