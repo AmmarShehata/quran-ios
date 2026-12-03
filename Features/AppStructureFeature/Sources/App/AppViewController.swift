@@ -24,6 +24,7 @@ import Localization
 import NoorUI
 import QuranKit
 import SettingsFeature
+import SwiftUI
 import UIKit
 import VLogging
 import WhatsNewFeature
@@ -168,31 +169,17 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
     private let tabNames = ["home", "notes", "bookmarks", "search", "settings"]
 
     /// A gear at the bottom of the Mac sidebar that opens the Settings window.
+    @available(iOS 16.0, *)
     private func makeSettingsBar() -> UIView {
-        let title = lAndroid("menu_settings")
-        let button = UIButton(
-            configuration: .borderless(),
-            primaryAction: UIAction { [weak self] _ in self?.showSettings(nil) }
-        )
-        // Sized like the sidebar's tab icons; Mac buttons ignore a configuration's symbol size.
-        button.configuration?.image = NoorSystemImage.settings.uiImage?
-            .applyingSymbolConfiguration(UIImage.SymbolConfiguration(textStyle: .body, scale: .large))
-        // Neutral like the sidebar's other controls; the app tint is for selection.
-        button.configuration?.baseForegroundColor = .secondaryLabel
-        button.tintColor = .secondaryLabel
-        button.accessibilityLabel = title
-        button.toolTip = title
-        button.translatesAutoresizingMaskIntoConstraints = false
-
-        let bar = UIView()
-        bar.addSubview(button)
-        NSLayoutConstraint.activate([
-            button.leadingAnchor.constraint(equalTo: bar.layoutMarginsGuide.leadingAnchor),
-            button.topAnchor.constraint(equalTo: bar.layoutMarginsGuide.topAnchor),
-            button.bottomAnchor.constraint(equalTo: bar.layoutMarginsGuide.bottomAnchor),
-        ])
-        return bar
+        let host = UIHostingController(rootView: SidebarSettingsButton { [weak self] in self?.showSettings(nil) })
+        host.sizingOptions = .intrinsicContentSize
+        host.view.backgroundColor = .clear
+        settingsBarHost = host
+        return host.view
     }
+
+    /// Keeps the sidebar gear's SwiftUI host alive; the sidebar holds only its view.
+    private var settingsBarHost: UIViewController?
 
     private var visibleViewController: UIViewController? {
         presentedViewController ?? selectedViewController
