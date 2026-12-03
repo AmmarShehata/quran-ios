@@ -123,8 +123,9 @@ public class ToastPresenter {
         }
 
         let toastWindow = ToastWindow(windowScene: target.windowScene)
+        // Shown without becoming key: the screen under the toast keeps the keyboard, so menu
+        // shortcuts such as Stop (⌘.) keep working while the toast is up.
         toastWindow.rootViewController = containerVC
-        toastWindow.makeKeyAndVisible()
 
         currentToastWindow = toastWindow
         currentContainerVC = containerVC
