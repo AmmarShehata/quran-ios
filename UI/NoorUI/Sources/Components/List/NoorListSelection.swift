@@ -230,6 +230,8 @@ private struct NoorListRowOpenModifier: ViewModifier {
     func body(content: Content) -> some View {
         box.action = open
         return content
+            // Alongside the list's own click, which selects the row.
+            .simultaneousGesture(TapGesture(count: 2).onEnded { [box] in box.action?() })
             .onAppear {
                 if let id {
                     registry?.setOpen(box, for: id, token: token)

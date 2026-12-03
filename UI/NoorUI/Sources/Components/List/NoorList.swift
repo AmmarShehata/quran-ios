@@ -69,18 +69,13 @@ public struct NoorList<Content: View>: View {
         .environment(\.noorListRowClickRunsAction, rowClickRunsAction)
         .environment(\.noorListRowRegistry, registry)
         .background(deleteKey)
+        .background(openKey)
 
+        // No `primaryAction`: under Catalyst it runs on a single click, as on iOS, so rows could never be
+        // selected. Rows open on double-click themselves (`noorListRowOpen`) and on Return (`openKey`).
         if #available(iOS 16.0, *) {
-            if rowClickRunsAction {
-                list.contextMenu(forSelectionType: AnyHashable.self) { ids in
-                    deleteMenuItem(for: ids)
-                }
-            } else {
-                list.contextMenu(forSelectionType: AnyHashable.self) { ids in
-                    deleteMenuItem(for: ids)
-                } primaryAction: { ids in
-                    NoorListSelection.open(for: ids, in: registry.rows)?()
-                }
+            list.contextMenu(forSelectionType: AnyHashable.self) { ids in
+                deleteMenuItem(for: ids)
             }
         } else {
             list
@@ -104,6 +99,25 @@ public struct NoorList<Content: View>: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .background(NoorListHostView(host: host))
+    }
+
+    /// Return opens the selected row, like a double-click. Off while text is being edited, or when a click
+    /// already runs the row's action.
+    private var openKey: some View {
+        Button {
+            guard !host.isCoveredByPresentation else {
+                return
+            }
+            NoorListSelection.open(for: selection, in: registry.rows)?()
+        } label: {
+            EmptyView()
+        }
+        .keyboardShortcut(.return, modifiers: [])
+        .disabled(rowClickRunsAction || selection.count != 1 || textEditing.isEditing)
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     @ViewBuilder
