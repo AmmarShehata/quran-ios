@@ -23,6 +23,10 @@ public final class NetworkManager {
             let (data, _) = try await session.data(for: request)
             return data
         } catch {
+            // A cancelled request isn't a network failure; callers check `isCancelled` to stay quiet.
+            if error.isCancelled {
+                throw error
+            }
             throw NetworkError(error: error)
         }
     }

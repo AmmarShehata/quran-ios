@@ -45,6 +45,19 @@ class NetworkManagerTests: XCTestCase {
         )
     }
 
+    func testCancelledRequestStaysCancelled() async throws {
+        // A screen that goes away mid-load cancels its request; that must not read as a failure.
+        let path = "v1/products"
+        let request = NetworkManager.request(baseURL: baseURL, path: path)
+        session.dataResults[request.url!] = .failure(URLError(.cancelled))
+
+        let result = await Result { try await networkManager.request(path) }
+
+        XCTAssertThrowsError(try result.get()) { error in
+            XCTAssertTrue(error.isCancelled, "\(error)")
+        }
+    }
+
     // MARK: Private
 
     private var networkManager: NetworkManager!
