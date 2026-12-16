@@ -16,6 +16,8 @@ struct ToastView: View {
     let dismiss: () -> Void
     /// Dismisses for VoiceOver's dismiss actions, which count as the user dismissing the toast.
     let userDismiss: () -> Void
+    /// Tells whether VoiceOver's focus is on the toast, as it moves on or off it.
+    let voiceOverFocusChange: (Bool) -> Void
 
     var body: some View {
         Group {
@@ -40,11 +42,18 @@ struct ToastView: View {
         .padding()
         .toastBackground()
         .padding(.horizontal)
+        .onChange(of: voiceOverFocus) { voiceOverFocusChange($0 != nil) }
     }
 
     // MARK: Private
 
+    private enum VoiceOverFocus: Hashable {
+        case text
+        case action
+    }
+
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AccessibilityFocusState private var voiceOverFocus: VoiceOverFocus?
 
     @ScaledMetric(relativeTo: .subheadline) private var actionHorizontalPadding = 14.0
     @ScaledMetric(relativeTo: .subheadline) private var actionVerticalPadding = 7.0
@@ -68,6 +77,7 @@ struct ToastView: View {
                 }
             }
             .accessibilityElement(children: .combine)
+            .accessibilityFocused($voiceOverFocus, equals: .text)
             .dismissibleWithVoiceOver(userDismiss)
 
             Spacer(minLength: 0)
@@ -90,6 +100,7 @@ struct ToastView: View {
             actionLabel(action)
         }
         .toastActionStyle(action.appearance)
+        .accessibilityFocused($voiceOverFocus, equals: .action)
         .dismissibleWithVoiceOver(userDismiss)
     }
 
@@ -158,7 +169,7 @@ private extension View {
 #Preview {
     VStack(spacing: 16) {
         Spacer()
-        ToastView(toast: Toast("Bookmark removed"), dismiss: {}, userDismiss: {})
+        ToastView(toast: Toast("Bookmark removed"), dismiss: {}, userDismiss: {}, voiceOverFocusChange: { _ in })
         ToastView(
             toast: Toast(
                 "Moved bookmark to page 42",
@@ -166,7 +177,8 @@ private extension View {
                 action: ToastAction(title: "Undo", handler: {})
             ),
             dismiss: {},
-            userDismiss: {}
+            userDismiss: {},
+            voiceOverFocusChange: { _ in }
         )
         ToastView(
             toast: Toast(
@@ -176,7 +188,8 @@ private extension View {
                 action: ToastAction(title: "Modify", handler: {})
             ),
             dismiss: {},
-            userDismiss: {}
+            userDismiss: {},
+            voiceOverFocusChange: { _ in }
         )
         ToastView(
             toast: Toast(
@@ -186,7 +199,8 @@ private extension View {
                 action: ToastAction(title: "Sign In", appearance: .quranID, handler: {})
             ),
             dismiss: {},
-            userDismiss: {}
+            userDismiss: {},
+            voiceOverFocusChange: { _ in }
         )
         ToastView(
             toast: Toast(
@@ -195,7 +209,8 @@ private extension View {
                 icon: Toast.Icon(.cloud)
             ),
             dismiss: {},
-            userDismiss: {}
+            userDismiss: {},
+            voiceOverFocusChange: { _ in }
         )
         Spacer()
     }

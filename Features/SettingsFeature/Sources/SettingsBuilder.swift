@@ -62,7 +62,7 @@ public struct SettingsBuilder {
         #endif
         let view = SettingsRootView(viewModel: viewModel, showsPaneLinks: showsPaneLinks)
         let viewController = UIHostingController(rootView: view)
-        viewController.title = lAndroid("menu_settings")
+        viewController.title = l("tab.settings")
         return viewController
     }
 

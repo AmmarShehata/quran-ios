@@ -63,6 +63,36 @@ final class SheetActionsTests: XCTestCase {
         XCTAssertFalse(commands.contains { $0.input == "\r" && $0.modifierFlags.isEmpty })
     }
 
+    func test_cancel_offMac_setsLeadingItem() {
+        let controller = UIViewController()
+        let cancelButton = NavigationBarButton.cancel { }
+
+        controller.setSheetDismissAction(.done, isMac: false, cancelButton: cancelButton, cancel: { }, action: { })
+
+        XCTAssertIdentical(controller.navigationItem.leftBarButtonItem, cancelButton)
+        XCTAssertNotNil(controller.navigationItem.rightBarButtonItem)
+    }
+
+    func test_cancel_onMac_escapeCancelsAndReturnConfirms() {
+        let controller = UIViewController()
+        var events: [String] = []
+
+        controller.setSheetDismissAction(
+            .done,
+            confirmKey: .commandReturn,
+            isMac: true,
+            cancelButton: NavigationBarButton.cancel { },
+            cancel: { events.append("cancel") },
+            action: { events.append("done") }
+        )
+
+        XCTAssertNil(controller.navigationItem.leftBarButtonItem)
+        for command in controller.keyCommands ?? [] {
+            controller.perform(command.action, with: command)
+        }
+        XCTAssertEqual(events, ["cancel", "done"])
+    }
+
     func test_onMac_secondCallReplacesTheFooter() {
         let controller = UIViewController()
         var first = 0

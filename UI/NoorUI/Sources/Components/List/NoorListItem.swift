@@ -212,6 +212,12 @@ public struct NoorListItem: View {
     @Environment(\.noorListRowClickRunsAction) private var rowClickRunsAction
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    /// At accessibility sizes, a sura or ayah reference wider than its column wraps instead of overflowing the row.
+    /// Other sizes keep references on one line.
+    private var wrapsWideReferences: Bool {
+        dynamicTypeSize.isAccessibilitySize
+    }
+
     /// The trailing subtitle drawn under the title instead of beside it.
     ///
     /// At accessibility sizes, a title and a trailing value can't share one line
@@ -229,6 +235,22 @@ public struct NoorListItem: View {
             return nil
         }
         return subtitle
+    }
+
+    /// Under a right pretitle, the trailing subtitle shares the title's line when both fit, so the pretitle keeps
+    /// the row's width; otherwise it goes under the title.
+    private var titleLineTrailingSubtitle: Subtitle? {
+        rightPretitle == nil ? nil : inlineTrailingSubtitle
+    }
+
+    /// The trailing subtitle in its own column at the row's trailing edge.
+    private var rowTrailingSubtitle: Subtitle? {
+        rightPretitle == nil ? inlineTrailingSubtitle : nil
+    }
+
+    private var titleView: some View {
+        title.view(ofSize: .body, allowsWrapping: titleAllowsWrapping, wrapsWideReferences: wrapsWideReferences)
+            .foregroundColor(titleColor ?? .primary)
     }
 
     private var content: some View {
@@ -263,7 +285,7 @@ public struct NoorListItem: View {
                             }
 
                             if let subheading {
-                                subheading.view(ofSize: .caption)
+                                subheading.view(ofSize: .caption, wrapsWideReferences: wrapsWideReferences)
                                     .foregroundColor(Color.secondaryLabel)
                             }
                         }
@@ -283,8 +305,11 @@ public struct NoorListItem: View {
                     .environment(\.layoutDirection, .rightToLeft)
                 }
 
-                title.view(ofSize: .body, allowsWrapping: titleAllowsWrapping)
-                    .foregroundColor(titleColor ?? .primary)
+                if let titleLineTrailingSubtitle {
+                    titleWithTrailingSubtitle(titleLineTrailingSubtitle)
+                } else {
+                    titleView
+                }
 
                 if let rightSubtitle {
                     HStack {
@@ -304,11 +329,11 @@ public struct NoorListItem: View {
                 }
             }
 
-            if inlineTrailingSubtitle != nil || accessory != nil {
+            if rowTrailingSubtitle != nil || accessory != nil {
                 Spacer()
 
-                if let inlineTrailingSubtitle {
-                    subtitleView(inlineTrailingSubtitle, textFont: .body)
+                if let rowTrailingSubtitle {
+                    subtitleView(rowTrailingSubtitle, textFont: .body)
                 }
 
                 if let accessory {
@@ -318,6 +343,28 @@ public struct NoorListItem: View {
         }
         .foregroundColor(.primary)
         .contentShape(Rectangle())
+    }
+
+    @ViewBuilder
+    private func titleWithTrailingSubtitle(_ subtitle: Subtitle) -> some View {
+        let stacked = VStack(alignment: .leading) {
+            titleView
+            subtitleView(subtitle, textFont: .body)
+        }
+        if #available(iOS 16.0, *) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    titleView
+                        .fixedSize(horizontal: true, vertical: false)
+                    Spacer()
+                    subtitleView(subtitle, textFont: .body)
+                        .fixedSize(horizontal: true, vertical: false)
+                }
+                stacked
+            }
+        } else {
+            stacked
+        }
     }
 
     @ViewBuilder
@@ -360,7 +407,7 @@ public struct NoorListItem: View {
 
     @ViewBuilder
     private func subtitleText(_ subtitle: Subtitle, textFont: MultipartText.FontSize) -> some View {
-        subtitle.text.view(ofSize: textFont)
+        subtitle.text.view(ofSize: textFont, wrapsWideReferences: wrapsWideReferences)
             .foregroundColor(.secondaryLabel)
     }
 

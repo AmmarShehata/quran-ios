@@ -162,7 +162,7 @@ struct AdvancedAudioOptionsRootViewUI: View {
         .sheetActions(
             cancel: dismiss,
             primaryImage: .play,
-            primaryTitle: lAndroid("play"),
+            primaryTitle: l("audio.play"),
             primary: play
         )
     }

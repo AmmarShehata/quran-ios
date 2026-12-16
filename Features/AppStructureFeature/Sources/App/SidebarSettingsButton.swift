@@ -24,8 +24,8 @@ struct SidebarSettingsButton: View {
                 .contentShape(Rectangle())
         }
         .macFramelessButton(hoverIn: RoundedRectangle(cornerRadius: padding))
-        .accessibilityLabel(lAndroid("menu_settings"))
-        .help(lAndroid("menu_settings"))
+        .accessibilityLabel(l("tab.settings"))
+        .help(l("tab.settings"))
         // Tucked into the sidebar's bottom-left corner.
         .padding(padding)
         .frame(maxWidth: .infinity, alignment: .leading)

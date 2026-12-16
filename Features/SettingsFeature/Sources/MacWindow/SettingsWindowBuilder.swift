@@ -78,8 +78,8 @@ private extension SettingsPane {
         case .appIcon: l("app_icon.title")
         case .mushaf: l("reading.selector.title")
         case .audio: l("audio.playback.title")
-        case .downloads: lAndroid("audio_manager")
-        case .translations: lAndroid("prefs_translations")
+        case .downloads: l("audio-manager.title")
+        case .translations: l("translation.list.title")
         case .diagnostics: l("diagnostics.title")
         }
     }

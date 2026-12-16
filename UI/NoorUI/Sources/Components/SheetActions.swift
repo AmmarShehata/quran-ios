@@ -88,21 +88,37 @@ extension View {
 extension UIViewController {
     /// Sets how this sheet's content closes. Call it from `viewDidLoad` or just before presenting,
     /// never from an initializer: on Mac it loads the view to add the footer.
+    /// - Parameter cancelButton: Backs out of an editing sheet: the leading bar item on iPad and iPhone. On Mac
+    ///   the footer shows Cancel instead, which Esc runs too.
     public func setSheetDismissAction(
         _ style: SheetDismissStyle,
         confirmKey: SheetConfirmKey = .return,
+        cancelButton: UIBarButtonItem? = nil,
+        cancel: (@MainActor @Sendable () -> Void)? = nil,
         action: @escaping @MainActor @Sendable () -> Void
     ) {
-        setSheetDismissAction(style, confirmKey: confirmKey, isMac: ProcessInfo.processInfo.isMacCatalystApp, action: action)
+        setSheetDismissAction(
+            style,
+            confirmKey: confirmKey,
+            isMac: ProcessInfo.processInfo.isMacCatalystApp,
+            cancelButton: cancelButton,
+            cancel: cancel,
+            action: action
+        )
     }
 
     func setSheetDismissAction(
         _ style: SheetDismissStyle,
         confirmKey: SheetConfirmKey = .return,
         isMac: Bool,
+        cancelButton: UIBarButtonItem? = nil,
+        cancel: (@MainActor @Sendable () -> Void)? = nil,
         action: @escaping @MainActor @Sendable () -> Void
     ) {
         guard isMac else {
+            if let cancelButton {
+                navigationItem.leftBarButtonItem = cancelButton
+            }
             switch style {
             case .close: navigationItem.leftBarButtonItem = NavigationBarButton.close(action: action)
             case .done: navigationItem.rightBarButtonItem = NavigationBarButton.done(action: action)
@@ -110,7 +126,7 @@ extension UIViewController {
             return
         }
         removeMacSheetFooter()
-        addMacSheetFooter(confirmKey: confirmKey, action: action)
+        addMacSheetFooter(confirmKey: confirmKey, cancel: cancel, action: action)
     }
 
     // MARK: Private
@@ -119,10 +135,14 @@ extension UIViewController {
         children.lazy.compactMap { $0 as? MacSheetFooterHostingController }.first
     }
 
-    private func addMacSheetFooter(confirmKey: SheetConfirmKey, action: @escaping @MainActor @Sendable () -> Void) {
+    private func addMacSheetFooter(
+        confirmKey: SheetConfirmKey,
+        cancel: (@MainActor @Sendable () -> Void)?,
+        action: @escaping @MainActor @Sendable () -> Void
+    ) {
         let footer = MacSheetFooterHostingController(
             rootView: MacSheetFooter(
-                cancel: nil,
+                cancel: cancel,
                 confirmTitle: l("button.done"),
                 confirmKey: confirmKey,
                 bindsKeys: false,
@@ -130,6 +150,7 @@ extension UIViewController {
             )
         )
         footer.action = action
+        footer.escapeAction = cancel ?? action
         addChild(footer)
         footer.view.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(footer.view)
@@ -178,7 +199,11 @@ extension UIViewController {
                footer.dismissKeyCommands.contains(sender)
             {
                 if !owner.isPresentingAnother {
-                    footer.action?()
+                    if sender.input == UIKeyCommand.inputEscape {
+                        footer.escapeAction?()
+                    } else {
+                        footer.action?()
+                    }
                 }
                 return
             }
@@ -205,6 +230,8 @@ final class MacSheetFooterHostingController: UIHostingController<MacSheetFooter>
     // MARK: Internal
 
     var action: (@MainActor @Sendable () -> Void)?
+    /// Cancel, or `action` in a sheet that has no Cancel.
+    var escapeAction: (@MainActor @Sendable () -> Void)?
     var dismissKeyCommands: [UIKeyCommand] = []
 
     override func viewDidLoad() {
@@ -255,7 +282,7 @@ struct MacSheetFooter: View {
         HStack {
             Spacer()
             if let cancel {
-                Button(lAndroid("cancel"), action: cancel)
+                Button(l("button.cancel"), action: cancel)
                     .buttonStyle(.bordered)
                     .modifier(OptionalKeyboardShortcut(shortcut: bindsKeys ? .cancelAction : nil))
             }

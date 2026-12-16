@@ -39,7 +39,7 @@ public enum MacMenu {
     private static var settingsMenu: UIMenu {
         UIMenu(options: .displayInline, children: [
             UIKeyCommand(
-                title: l("menu_settings", table: .android) + "…",
+                title: l("tab.settings") + "…",
                 action: #selector(AppViewController.showSettings(_:)),
                 input: ",",
                 modifierFlags: .command
@@ -85,7 +85,7 @@ public enum MacMenu {
             hiddenPageTurn(#selector(QuranMenuCommands.showPreviousPage(_:)), input: UIKeyCommand.inputPageUp),
             UIMenu(options: .displayInline, children: [
                 UIKeyCommand(
-                    title: l("menu_search", table: .android),
+                    title: l("tab.search"),
                     action: #selector(AppViewController.showSearch(_:)),
                     input: "f",
                     modifierFlags: .command
@@ -115,7 +115,7 @@ public enum MacMenu {
                 modifierFlags: .command
             ),
             UIKeyCommand(
-                title: l("stop", table: .android),
+                title: l("audio.stop"),
                 action: #selector(QuranMenuCommands.stopPlayback(_:)),
                 input: ".",
                 modifierFlags: .command

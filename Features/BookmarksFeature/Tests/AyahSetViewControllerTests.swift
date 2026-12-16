@@ -18,10 +18,12 @@ final class AyahSetViewControllerTests: XCTestCase {
     override func setUp() async throws {
         try await super.setUp()
         try await database.reset()
+        BookmarksPreferences.reset()
     }
 
     override func tearDown() async throws {
         try await database.reset()
+        BookmarksPreferences.reset()
         try await super.tearDown()
     }
 
@@ -57,7 +59,7 @@ final class AyahSetViewControllerTests: XCTestCase {
 
     func test_removeAllAyahs_removesTheLeadingItem() async throws {
         let service = makeService()
-        try await service.createCollection(named: "Personal")
+        _ = try await service.createCollection(named: "Personal")
         let personalID = try await storedCollection { $0.name == "Personal" }.id
         try await service.addAyahs([try ayah(1, 1)], toCollectionWithID: personalID)
         let personal = try await storedCollection { $0.id == personalID && $0.bookmarks.count == 1 }
@@ -74,6 +76,21 @@ final class AyahSetViewControllerTests: XCTestCase {
         XCTAssertNil(viewModel.error)
     }
 
+    func test_menu_startsWithTheSortChoicesAndMarksTheCurrentOne() throws {
+        BookmarksPreferences.reset()
+        defer { BookmarksPreferences.reset() }
+        let viewController = AyahSetViewController(viewModel: makeViewModel(collection: try collection(ayahs: [])))
+
+        let sortMenu = try XCTUnwrap(viewController.navigationItem.rightBarButtonItems?.last?.menu?.children.first as? UIMenu)
+        let choices = sortMenu.children.compactMap { $0 as? UIAction }
+
+        XCTAssertEqual(choices.map(\.title), [
+            l("bookmarks.collections.ayahs.sort.newest-first"),
+            l("bookmarks.collections.ayahs.sort.quran-order"),
+        ])
+        XCTAssertEqual(choices.map(\.state), [.on, .off])
+    }
+
     func test_onMac_pageWithAyahs_putsDeleteAllInTheOverflowMenuAndHasNoEdit() throws {
         let viewModel = makeViewModel(collection: try collection(ayahs: [(1, 1)]))
         let viewController = AyahSetViewController(viewModel: viewModel, isMac: true)
@@ -81,6 +98,10 @@ final class AyahSetViewControllerTests: XCTestCase {
         let items = viewController.navigationItem.rightBarButtonItems ?? []
         XCTAssertEqual(items.count, 1, "Only the overflow menu")
         let menu = try XCTUnwrap(items.first?.menu)
+        XCTAssertEqual((menu.children.first as? UIMenu)?.children.map(\.title), [
+            l("bookmarks.collections.ayahs.sort.newest-first"),
+            l("bookmarks.collections.ayahs.sort.quran-order"),
+        ])
         XCTAssertEqual(menu.children.last?.title, l("bookmarks.delete-all"))
         XCTAssertNil(viewController.navigationItem.leftBarButtonItem)
         XCTAssertFalse(viewController.navigationItem.hidesBackButton)
@@ -150,7 +171,8 @@ final class AyahSetViewControllerTests: XCTestCase {
                 AyahCollectionBookmark(
                     id: "\(verse.sura):\(verse.ayah)",
                     collectionID: "personal",
-                    ayah: try ayah(verse.sura, verse.ayah)
+                    ayah: try ayah(verse.sura, verse.ayah),
+                    addedDate: Date(timeIntervalSince1970: 0)
                 )
             }
         )

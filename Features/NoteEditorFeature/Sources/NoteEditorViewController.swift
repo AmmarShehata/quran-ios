@@ -36,6 +36,7 @@ final class NoteEditorViewController: BaseViewController, UIAdaptivePresentation
 
         presentationController?.delegate = self
         observeTextLengthLimitErrors()
+        observeSaving()
 
         Task {
             do {
@@ -52,13 +53,24 @@ final class NoteEditorViewController: BaseViewController, UIAdaptivePresentation
     }
 
     func presentationControllerDidAttemptToDismiss(_ presentationController: UIPresentationController) {
-        done()
+        cancel()
     }
 
     // MARK: Private
 
     private let viewModel: NoteEditorViewModel
     private var cancellables: Set<AnyCancellable> = []
+    private lazy var cancelButton = NavigationBarButton.cancel { [weak self] in
+        self?.cancel()
+    }
+
+    private func observeSaving() {
+        viewModel.$isSaving
+            .sink { [weak self] isSaving in
+                self?.cancelButton.isEnabled = !isSaving
+            }
+            .store(in: &cancellables)
+    }
 
     private func observeTextLengthLimitErrors() {
         viewModel.$textLengthLimitError
@@ -70,11 +82,12 @@ final class NoteEditorViewController: BaseViewController, UIAdaptivePresentation
     }
 
     private func setNote(_ note: EditableNote) {
+        let delete: @MainActor @Sendable () async -> Void = { [weak self] in await self?.delete() }
         let noteEditor = NoteEditorView(
             note: note,
             showsColors: viewModel.showsColors,
             done: { [weak self] in self?.done() },
-            delete: { [weak self] in await self?.delete() }
+            delete: viewModel.canDeleteNote ? delete : nil
         )
         let viewController = UIHostingController(rootView: noteEditor)
         let navigationController = buildNavigationController(rootViewController: viewController, note: note)
@@ -90,10 +103,15 @@ final class NoteEditorViewController: BaseViewController, UIAdaptivePresentation
 
         rootViewController.navigationItem.largeTitleDisplayMode = .never
         rootViewController.navigationItem.titleView = titleLabel
+        // iPhone Duo's vertical bar stacks the leading item above the trailing one: Cancel above Done.
         // Return types a newline in the note, so ⌘Return saves on Mac.
-        rootViewController.setSheetDismissAction(.done, confirmKey: .commandReturn) { [weak self] in
-            self?.done()
-        }
+        rootViewController.setSheetDismissAction(
+            .done,
+            confirmKey: .commandReturn,
+            cancelButton: cancelButton,
+            cancel: { [weak self] in self?.cancel() },
+            action: { [weak self] in self?.done() }
+        )
 
         let navigationController = UINavigationController(rootViewController: rootViewController)
         let themeStyle = ThemeService.shared.themeStyle
@@ -117,6 +135,21 @@ final class NoteEditorViewController: BaseViewController, UIAdaptivePresentation
 
         Task {
             await viewModel.commitEditsAndExit(dismissOnSave: true)
+        }
+    }
+
+    private func cancel() {
+        guard !viewModel.isSaving else {
+            return
+        }
+        if viewModel.cancel() {
+            return
+        }
+        logger.info("NoteEditor: confirm discarding changes")
+        // On Mac, Cancel is in the sheet's footer, so there's no bar button to anchor to.
+        let sourceItem = ProcessInfo.processInfo.isMacCatalystApp ? nil : cancelButton
+        confirmDiscardNoteChanges(sourceItem: sourceItem) { [weak self] in
+            self?.viewModel.discardChangesAndExit()
         }
     }
 

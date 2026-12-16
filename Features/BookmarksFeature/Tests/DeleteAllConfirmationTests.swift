@@ -17,7 +17,7 @@ final class DeleteAllConfirmationTests: XCTestCase {
         XCTAssertEqual(alert.preferredStyle, .actionSheet)
         XCTAssertEqual(alert.title, l("bookmarks.delete-all"))
         XCTAssertEqual(alert.message, "Remove everything?")
-        XCTAssertEqual(alert.actions.map(\.title), [l("bookmarks.delete-all"), lAndroid("cancel")])
+        XCTAssertEqual(alert.actions.map(\.title), [l("bookmarks.delete-all"), l("button.cancel")])
         XCTAssertEqual(alert.actions.map(\.style), [.destructive, .cancel])
     }
 
@@ -25,7 +25,7 @@ final class DeleteAllConfirmationTests: XCTestCase {
         let alert = DeleteAllConfirmation.make(message: "Remove everything?", sourceBarButtonItem: nil, deleteAll: {})
 
         XCTAssertEqual(alert.preferredStyle, .alert)
-        XCTAssertEqual(alert.actions.map(\.title), [l("bookmarks.delete-all"), lAndroid("cancel")])
+        XCTAssertEqual(alert.actions.map(\.title), [l("bookmarks.delete-all"), l("button.cancel")])
         XCTAssertEqual(alert.actions.map(\.style), [.destructive, .cancel])
     }
 

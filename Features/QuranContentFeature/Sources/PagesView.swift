@@ -11,6 +11,7 @@ import UIx
 
 struct PagesView: View {
     @StateObject var viewModel: ContentViewModel
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
         GeometryReader { geometry in
@@ -46,6 +47,8 @@ struct PagesView: View {
                 .onAppear { viewModel.onPageContentAppear(pagingStrategy: strategy) }
             }
             .id(viewModel.quranMode)
+            // Page content appears out of order while rotating, so follow the strategy itself.
+            .onChangeWithInitial(of: strategy, perform: viewModel.onPagingStrategyChange)
         }
         // Measure without the keyboard. A keyboard, even one shown by a presented editor,
         // would make portrait look landscape and flip the reader to double pages.
@@ -61,6 +64,6 @@ struct PagesView: View {
             width: geometry.size.width + insets.leading + insets.trailing,
             height: geometry.size.height + insets.top + insets.bottom
         )
-        return viewModel.pagingStrategy(windowSize: windowSize)
+        return viewModel.pagingStrategy(windowSize: windowSize, isRegularHeight: verticalSizeClass == .regular)
     }
 }

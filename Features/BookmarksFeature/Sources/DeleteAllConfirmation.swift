@@ -20,7 +20,7 @@ enum DeleteAllConfirmation {
         alert.addAction(UIAlertAction(title: l("bookmarks.delete-all"), style: .destructive) { _ in
             deleteAll()
         })
-        alert.addAction(UIAlertAction(title: lAndroid("cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: l("button.cancel"), style: .cancel))
         alert.popoverPresentationController?.barButtonItem = sourceBarButtonItem
         return alert
     }
