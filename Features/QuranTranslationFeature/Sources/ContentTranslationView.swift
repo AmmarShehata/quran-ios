@@ -105,6 +105,7 @@ private struct ContentTranslationViewBody: View {
             }
         }
         .listStyle(.plain)
+        .macPageTopEdge()
         .environment(\.defaultMinListRowHeight, 1)
         .populateReadableInsets()
         .openTranslationURL(openURL)

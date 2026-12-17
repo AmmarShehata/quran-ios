@@ -38,6 +38,7 @@ public struct AdaptiveQuranScrollView<Header: View, Footer: View, Content: View>
                         .onSizeChange { footerSize = $0 }
                 }
             }
+            .macPageTopEdge()
         }
         .onReadableInsetsChange { readableInsets = $0 }
     }
