@@ -69,10 +69,11 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
         #if targetEnvironment(macCatalyst)
         if #available(macCatalyst 18.0, *) {
             mode = .tabSidebar
-            sidebar.bottomBarView = makeSettingsBar()
-            let showSidebarButton = ShowSidebarButton(tabBarController: self)
-            sidebar.delegate = showSidebarButton
-            self.showSidebarButton = showSidebarButton
+            foldingSidebar = FoldingSidebar(
+                tabBarController: self,
+                select: { [weak self] in self?.showTab($0) },
+                openSettings: { [weak self] in self?.showSettings(nil) }
+            )
         }
         #endif
         updateCrashContext(selectedIndex: selectedIndex)
@@ -131,13 +132,42 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
     /// first screen, as clicking a selected tab does, so it also leaves the reader.
     @objc
     func showSection(_ sender: Any?) {
-        guard let section = Self.section(of: sender) else {
+        guard let section = Self.section(of: sender),
+              let viewController = viewControllers?.first(where: { section.matches($0) })
+        else {
             return
         }
-        if let selectedViewController, section.matches(selectedViewController) {
-            (selectedViewController as? UINavigationController)?.popToRootViewController(animated: true)
+        showTab(viewController)
+    }
+
+    /// Menu bar command: folds the Mac sidebar down to its icons or expands it, where UIKit would hide or show it.
+    override func toggleSidebar(_ sender: Any?) {
+        if #available(iOS 18.0, *), let foldingSidebar {
+            foldingSidebar.toggle()
         } else {
-            selectTab { section.matches($0) }
+            super.toggleSidebar(sender)
+        }
+    }
+
+    /// The reader hides the tab bar while it's open. On Mac that's the sidebar, full or folded.
+    @available(iOS 18.0, *)
+    override func setTabBarHidden(_ hidden: Bool, animated: Bool) {
+        super.setTabBarHidden(hidden, animated: animated)
+        foldingSidebar?.isReading = hidden
+    }
+
+    override var selectedViewController: UIViewController? {
+        didSet { updateSidebar() }
+    }
+
+    override var selectedIndex: Int {
+        didSet { updateSidebar() }
+    }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        if #available(iOS 18.0, *) {
+            foldingSidebar?.setWindowWidth(view.bounds.width)
         }
     }
 
@@ -161,6 +191,11 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
             // A sheet finishes first; a popover doesn't block the window.
             let presented = presentedViewController
             return presented == nil || presented?.modalPresentationStyle == .popover
+        case #selector(toggleSidebar(_:)):
+            if #available(iOS 18.0, *), let foldingSidebar, foldingSidebar.isReading {
+                return false
+            }
+            return super.canPerformAction(action, withSender: sender)
         default:
             return super.canPerformAction(action, withSender: sender)
         }
@@ -171,6 +206,9 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
         if command.action == #selector(showSection(_:)) {
             let isSelected = selectedViewController.map { Self.section(of: command)?.matches($0) == true }
             command.state = isSelected == true ? .on : .off
+        }
+        if command.action == #selector(toggleSidebar(_:)), #available(iOS 18.0, *), let foldingSidebar {
+            command.title = foldingSidebar.isFolded ? l("sidebar.expand") : l("sidebar.fold")
         }
     }
 
@@ -210,6 +248,8 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        // macOS reopens the window with the sidebar as it was, which may be hidden by the reader.
+        updateSidebar()
 
         guard !hasStartedPostLaunchPresentation else { return }
         hasStartedPostLaunchPresentation = true
@@ -235,21 +275,14 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
 
     private let tabNames = ["home", "notes", "bookmarks", "search", "settings"]
 
-    /// A gear at the bottom of the Mac sidebar that opens the Settings window.
-    @available(iOS 16.0, *)
-    private func makeSettingsBar() -> UIView {
-        let host = UIHostingController(rootView: SidebarSettingsButton { [weak self] in self?.showSettings(nil) })
-        host.sizingOptions = .intrinsicContentSize
-        host.view.backgroundColor = .clear
-        settingsBarHost = host
-        return host.view
+    /// The `FoldingSidebar` on Mac, stored without its type because that needs iOS 18.
+    private var foldingSidebarStorage: AnyObject?
+
+    @available(iOS 18.0, *)
+    private var foldingSidebar: FoldingSidebar? {
+        get { foldingSidebarStorage as? FoldingSidebar }
+        set { foldingSidebarStorage = newValue }
     }
-
-    /// Keeps the sidebar gear's SwiftUI host alive; the sidebar holds only its view.
-    private var settingsBarHost: UIViewController?
-
-    /// Keeps the `ShowSidebarButton` alive; the sidebar holds its delegate weakly.
-    private var showSidebarButton: AnyObject?
 
     private var visibleViewController: UIViewController? {
         presentedViewController ?? selectedViewController
@@ -277,6 +310,21 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
         crashContext.setSelectedTab(tab)
         crashContext.setScreen(tab)
         logger.info("Crash context: selected tab \(tab)")
+    }
+
+    /// Switches to a section, or back to its first screen if it's already showing.
+    private func showTab(_ section: UIViewController) {
+        if section === selectedViewController {
+            (section as? UINavigationController)?.popToRootViewController(animated: true)
+        } else {
+            selectTab { $0 === section }
+        }
+    }
+
+    private func updateSidebar() {
+        if #available(iOS 18.0, *) {
+            foldingSidebar?.update()
+        }
     }
 
     private func selectTab(where matches: (UIViewController) -> Bool) {

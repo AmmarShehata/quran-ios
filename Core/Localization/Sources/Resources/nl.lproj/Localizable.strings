@@ -668,4 +668,8 @@
 "menu.mac.play-pause" = "Afspelen/Pauzeren";
 /* Go menu command, and the title of the sheet it opens: a text field that takes a page number, or the name or number of a surah. */
 "menu.mac.go-to" = "Ga naar pagina of soera";
+/* Mac: button that narrows the sidebar down to its icons */
+"sidebar.fold" = "Navigatiekolom inklappen";
+/* Mac: button that brings back the full sidebar with its titles */
+"sidebar.expand" = "Navigatiekolom uitklappen";
 "settings.mac.general" = "Algemeen";

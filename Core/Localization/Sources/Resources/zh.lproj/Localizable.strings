@@ -668,4 +668,8 @@
 "menu.mac.play-pause" = "播放/暂停";
 /* Go menu command, and the title of the sheet it opens: a text field that takes a page number, or the name or number of a surah. */
 "menu.mac.go-to" = "前往页或章";
+/* Mac: button that narrows the sidebar down to its icons */
+"sidebar.fold" = "折叠边栏";
+/* Mac: button that brings back the full sidebar with its titles */
+"sidebar.expand" = "展开边栏";
 "settings.mac.general" = "通用";

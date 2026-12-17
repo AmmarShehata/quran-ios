@@ -668,4 +668,8 @@
 "menu.mac.play-pause" = "Ойнату/Кідірту";
 /* Go menu command, and the title of the sheet it opens: a text field that takes a page number, or the name or number of a surah. */
 "menu.mac.go-to" = "Бетке немесе сүреге өту";
+/* Mac: button that narrows the sidebar down to its icons */
+"sidebar.fold" = "Бүйірлік тақтаны жию";
+/* Mac: button that brings back the full sidebar with its titles */
+"sidebar.expand" = "Бүйірлік тақтаны жаю";
 "settings.mac.general" = "Жалпы";

@@ -538,15 +538,16 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
 
     private func setOuterTabBarHidden(_ hidden: Bool, animated: Bool) {
         #if targetEnvironment(macCatalyst)
-        // The Mac sidebar floats over the Quran pages, so it hides while reading.
+        // The Mac sidebar floats over the Quran pages, so it hides while reading. The tab bar controller does that.
         if #available(macCatalyst 18.0, *) {
-            tabBarController?.sidebar.isHidden = hidden
+            tabBarController?.setTabBarHidden(hidden, animated: animated)
         }
-        #endif
+        #else
         // On iPadOS 26, UIKit can leave the top tab bar visible despite hidesBottomBarWhenPushed.
         // Explicitly hiding the active tab bar works around that UIKit regression.
         guard #available(iOS 26.0, *) else { return }
         tabBarController?.setTabBarHidden(hidden, animated: animated)
+        #endif
     }
 
     @objc
