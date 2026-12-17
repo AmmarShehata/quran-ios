@@ -101,12 +101,12 @@ public enum MacMenu {
                     input: "f",
                     modifierFlags: .command
                 ),
-                // Preview's shortcut for Go to Page.
+                // Finder's shortcut for Go to Folder. Google Drive takes Preview's ⌥⌘G in every app.
                 UIKeyCommand(
                     title: l("menu.mac.go-to") + "…",
                     action: #selector(AppViewController.showGoTo(_:)),
                     input: "g",
-                    modifierFlags: [.command, .alternate]
+                    modifierFlags: [.command, .shift]
                 ),
             ]),
         ]
