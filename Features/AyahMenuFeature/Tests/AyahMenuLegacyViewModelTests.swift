@@ -74,6 +74,25 @@ final class AyahMenuLegacyViewModelTests: XCTestCase {
         XCTAssertEqual(analytics.events, [.init(name: "AyahMenuCopyVersesNum", value: "2")])
     }
 
+    func test_copyCommand_copiesTheMenusVerses() async throws {
+        useArabicQuranMode()
+        let analytics = AnalyticsLibrarySpy()
+        let viewModel = makeSUT(quranFileURL: QuranResources.quranUthmaniV2Database, analytics: analytics)
+        let listener = ListenerSpy()
+        viewModel.listener = listener
+        let sut = AyahMenuViewController(viewModel: viewModel)
+
+        sut.copy(nil)
+
+        // The command starts the copy without waiting for it.
+        let deadline = Date().addingTimeInterval(10)
+        while analytics.events.isEmpty, Date() < deadline {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        XCTAssertEqual(analytics.events, [.init(name: "AyahMenuCopyVersesNum", value: "2")])
+        XCTAssertTrue(listener.didDismiss)
+    }
+
     func test_share_logsSharedVerseCount() async {
         useArabicQuranMode()
         let analytics = AnalyticsLibrarySpy()

@@ -88,6 +88,18 @@ final class AyahMenuViewController: UIViewController {
         showAyahMenu(dataObject)
     }
 
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if action == #selector(copy(_:)) {
+            return ProcessInfo.processInfo.isMacCatalystApp
+        }
+        return super.canPerformAction(action, withSender: sender)
+    }
+
+    /// Edit > Copy (⌘C) on Mac copies the menu's verses, like its own Copy row.
+    override func copy(_ sender: Any?) {
+        Task { await viewModel.copy() }
+    }
+
     // MARK: Private
 
     private let viewModel: AyahMenuViewModel

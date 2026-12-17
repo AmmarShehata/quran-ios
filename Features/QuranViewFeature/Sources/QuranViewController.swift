@@ -449,6 +449,11 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
     }
     #endif
 
+    /// The verse menu while it is on screen.
+    var openAyahMenu: UIViewController? {
+        ayahMenuViewController.flatMap { $0 === presentedViewController ? $0 : nil }
+    }
+
     // MARK: Private
 
     private class TranslationsSelectionNavigationController: BaseNavigationController {}

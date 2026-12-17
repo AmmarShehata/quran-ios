@@ -33,6 +33,8 @@ extension QuranViewController: QuranMenuCommands {
             return !isTypingOrPresenting && interactor.canToggleTwoPages
         case #selector(toggleWordPointer(_:)):
             return !isTypingOrPresenting && interactor.canToggleWordPointer
+        case #selector(copy(_:)):
+            return !isTypingOrPresenting && openAyahMenu?.canPerformAction(action, withSender: sender) == true
         default:
             return super.canPerformAction(action, withSender: sender)
         }
@@ -90,6 +92,11 @@ extension QuranViewController: QuranMenuCommands {
 
     func playPreviousVerse(_ sender: Any?) {
         interactor.stepBackwardFromKeyboard()
+    }
+
+    /// Verses are selected only while their menu is open, and the reader can be what has the keyboard then.
+    override func copy(_ sender: Any?) {
+        openAyahMenu?.copy(sender)
     }
 
     // MARK: Private
