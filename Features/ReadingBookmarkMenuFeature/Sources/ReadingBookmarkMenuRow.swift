@@ -42,7 +42,7 @@ struct ReadingBookmarkMenuRow: View {
 
     /// VoiceOver's name for the action, naming the bookmark, like "Remove Teal".
     var actionAccessibilityLabel: String {
-        action.title(for: item, naming: .distinct)
+        action.title(for: item)
     }
 
     var actionStyle: ActionStyle {
@@ -226,17 +226,4 @@ struct ReadingBookmarkMenuRow: View {
     )
 }
 
-private extension ReadingBookmarkMenuRow.Action {
-    /// The action alone, beside the bookmark's name in its row.
-    var shortTitle: String {
-        switch self {
-        case .remove:
-            l("button.remove")
-        case .moveHere:
-            l("bookmarks.reading.move-here")
-        case .setHere:
-            l("bookmarks.reading.set-here")
-        }
-    }
-}
 #endif

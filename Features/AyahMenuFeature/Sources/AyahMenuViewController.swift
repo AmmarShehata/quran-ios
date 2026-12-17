@@ -45,7 +45,6 @@ final class AyahMenuViewController: UIViewController {
             addNote: { [weak self] in await self?.viewModel.editNote() },
             deleteNote: { [weak self] in await self?.viewModel.deleteNotes() },
             showTranslation: { [weak self] in self?.viewModel.showTranslation() },
-            copy: { [weak self] in await self?.viewModel.copy() },
             share: { [weak self] in await self?.viewModel.share() },
             toggleReadingBookmark: { [weak self] in await self?.viewModel.toggleReadingBookmark() },
             showReadingBookmarkMenu: { [weak self] in self?.viewModel.showReadingBookmarkMenu() }
@@ -58,7 +57,6 @@ final class AyahMenuViewController: UIViewController {
             addNote: { [weak self] in await self?.viewModel.editNote() },
             deleteNote: { [weak self] in await self?.viewModel.deleteNotes() },
             showTranslation: { [weak self] in self?.viewModel.showTranslation() },
-            copy: { [weak self] in await self?.viewModel.copy() },
             share: { [weak self] in await self?.viewModel.share() }
         )
         #endif
@@ -95,7 +93,7 @@ final class AyahMenuViewController: UIViewController {
         return super.canPerformAction(action, withSender: sender)
     }
 
-    /// Edit > Copy (⌘C) on Mac copies the menu's verses, like its own Copy row.
+    /// Edit > Copy (⌘C) on Mac copies the menu's verses.
     override func copy(_ sender: Any?) {
         Task { await viewModel.copy() }
     }

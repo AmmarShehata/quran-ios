@@ -293,6 +293,7 @@ final class AyahMenuViewModel {
         listener?.showTranslation(deps.verses)
     }
 
+    /// Only the Mac's Edit > Copy (⌘C) calls this; the menu itself has no Copy.
     func copy() async {
         logger.info("AyahMenu: copy. Verses: \(deps.verses.map(\.nonLocalizedDescription).joined(separator: ", "))")
         // Dismiss only after retrieval succeeds. On failure, `showError` dismisses the menu itself and
@@ -370,22 +371,7 @@ final class AyahMenuViewModel {
             return .loading
         }
         let bookmark = bookmarks.readingBookmark(in: likelyReadingBookmarkSlot)
-        let location: AyahMenuUI.ReadingBookmarkRow.Location = switch bookmark.placement {
-        case .unplaced:
-            .unplaced
-        case .ayah(let bookmarkedAyah):
-            bookmarkedAyah == ayah ? .here : .elsewhere(.ayah(bookmarkedAyah))
-        case .page(let page):
-            .elsewhere(.page(page))
-        }
-        let action = ReadingBookmarkTargetAction(bookmark.placement, target: .ayah(ayah))
-        return .available(.init(
-            slot: likelyReadingBookmarkSlot,
-            title: action.title(for: bookmark, naming: .likely),
-            displayName: bookmark.displayName,
-            location: location,
-            showsNewBadge: showsNewBadge
-        ))
+        return .available(.init(bookmark, target: .ayah(ayah), showsNewBadge: showsNewBadge))
     }
 
     private func recordReadingBookmarkNewBadgeView() -> Bool {
