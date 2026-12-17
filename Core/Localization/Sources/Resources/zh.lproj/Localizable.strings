@@ -228,6 +228,10 @@
 "bookmarks.page.add" = "收藏此页";
 /* VoiceOver label for the reader's button that removes the current page bookmark. */
 "bookmarks.page.remove" = "取消收藏此页";
+/* Menu item in the reader's bookmark button while two pages show side by side: adds or removes the right page's bookmark. */
+"bookmarks.page.right" = "右页";
+/* Menu item in the reader's bookmark button while two pages show side by side: adds or removes the left page's bookmark. */
+"bookmarks.page.left" = "左页";
 "bookmarks.collections" = "收藏集";
 "bookmarks.collections.add" = "添加收藏集";
 "bookmarks.highlights" = "高亮";

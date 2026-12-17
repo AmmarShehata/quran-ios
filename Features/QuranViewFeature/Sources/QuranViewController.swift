@@ -436,8 +436,16 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
         )
     }
     #else
-    func updateBookmark(_ isBookmarked: Bool) {
-        updateRightBarItems(animated: false, isBookmarked: isBookmarked)
+    func updatePageBookmarks(_ pages: [ReaderPageBookmark]) {
+        let toggle: @MainActor (Page) -> Void = { [weak self] page in
+            self?.toggleBookmark(on: page)
+        }
+        let bookmark = UIBarButtonItem.pageBookmark(showsMenu: pages.count > 1) { [weak self] in
+            self?.onBookmarkButtonTapped()
+        }
+        bookmark.configurePageBookmark(pages, defaultTintColor: nil, toggle: toggle)
+        quranView?.navigationItem.setRightBarButtonItems([moreNavigationButton, bookmark], animated: false)
+        rail.updatePageBookmark(pages, toggle: toggle)
     }
     #endif
 
@@ -651,19 +659,15 @@ class QuranViewController: BaseViewController, QuranViewDelegate,
     }
 
     #if !QURAN_SYNC
-    private func updateRightBarItems(animated: Bool, isBookmarked: Bool) {
-        let bookmark = UIBarButtonItem(image: nil, style: .plain, target: self, action: #selector(onBookmarkButtonTapped))
-        bookmark.configurePageBookmark(isBookmarked: isBookmarked, defaultTintColor: nil)
-        quranView?.navigationItem.setRightBarButtonItems([moreNavigationButton, bookmark], animated: animated)
-        rail.updatePageBookmark(isBookmarked: isBookmarked)
-    }
-    #endif
-
-    #if !QURAN_SYNC
-    @objc
     private func onBookmarkButtonTapped() {
+        if let page = interactor.visiblePages.min() {
+            toggleBookmark(on: page)
+        }
+    }
+
+    private func toggleBookmark(on page: Page) {
         Task {
-            await interactor.toogleBookmark()
+            await interactor.toggleBookmark(on: page)
         }
     }
     #endif

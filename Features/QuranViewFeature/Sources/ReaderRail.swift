@@ -8,6 +8,7 @@
 import AudioBannerFeature
 import Localization
 import NoorUI
+import QuranKit
 import UIKit
 import UIx
 
@@ -47,7 +48,8 @@ final class ReaderRail {
         #if QURAN_SYNC
         bookmarkItem = .readingBookmark(tap: onBookmark)
         #else
-        bookmarkItem = NavigationBarButton.secondary(image: .bookmarkOutline, accessibilityLabel: l("bookmarks.page.add"), action: onBookmark)
+        self.onBookmark = onBookmark
+        bookmarkItem = .pageBookmark(showsMenu: false, tap: onBookmark)
         #endif
         if Self.isMac, #available(iOS 16.0, *) {
             viewController.navigationItem.style = .browser
@@ -178,8 +180,20 @@ final class ReaderRail {
         bookmarkItem.configureReadingBookmark(button, tap: tap, showAll: showAll)
     }
     #else
-    func updatePageBookmark(isBookmarked: Bool) {
-        bookmarkItem.configurePageBookmark(isBookmarked: isBookmarked, defaultTintColor: NavigationBarButton.neutralTint())
+    func updatePageBookmark(_ pages: [ReaderPageBookmark], toggle: @escaping @MainActor (Page) -> Void) {
+        let showsMenu = pages.count > 1
+        let needsNewItem = showsMenu != (bookmarkItem.menu != nil)
+        if needsNewItem {
+            // A bar doesn't turn a button into a menu, or back, in place.
+            bookmarkItem = .pageBookmark(showsMenu: showsMenu, tap: onBookmark)
+            if #available(iOS 27.1, *) {
+                bookmarkItem.axisBehavior = .verticalPreferred
+            }
+        }
+        bookmarkItem.configurePageBookmark(pages, defaultTintColor: NavigationBarButton.neutralTint(), toggle: toggle)
+        if needsNewItem, isActive {
+            viewController?.navigationItem.rightBarButtonItems = [moreItem, bookmarkItem]
+        }
     }
     #endif
 
@@ -224,7 +238,12 @@ final class ReaderRail {
 
     private weak var viewController: UIViewController?
     private let moreItem: UIBarButtonItem
+    #if QURAN_SYNC
     private let bookmarkItem: UIBarButtonItem
+    #else
+    private var bookmarkItem: UIBarButtonItem
+    private let onBookmark: @MainActor @Sendable () -> Void
+    #endif
     private let onModeChange: (Bool) -> Void
     private let onPopoverDismiss: () -> Void
     private var barsHidden = false

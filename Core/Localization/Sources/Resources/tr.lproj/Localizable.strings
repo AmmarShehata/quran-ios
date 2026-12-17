@@ -228,6 +228,10 @@
 "bookmarks.page.add" = "Sayfayı işaretle";
 /* VoiceOver label for the reader's button that removes the current page bookmark. */
 "bookmarks.page.remove" = "Sayfa işaretini kaldır";
+/* Menu item in the reader's bookmark button while two pages show side by side: adds or removes the right page's bookmark. */
+"bookmarks.page.right" = "Sağ sayfa";
+/* Menu item in the reader's bookmark button while two pages show side by side: adds or removes the left page's bookmark. */
+"bookmarks.page.left" = "Sol sayfa";
 "bookmarks.collections" = "Koleksiyonlar";
 "bookmarks.collections.add" = "Koleksiyon ekle";
 "bookmarks.highlights" = "Vurgular";

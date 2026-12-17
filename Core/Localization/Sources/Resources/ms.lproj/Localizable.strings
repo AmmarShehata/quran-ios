@@ -228,6 +228,10 @@
 "bookmarks.page.add" = "Tanda halaman ini";
 /* VoiceOver label for the reader's button that removes the current page bookmark. */
 "bookmarks.page.remove" = "Alih keluar penanda halaman";
+/* Menu item in the reader's bookmark button while two pages show side by side: adds or removes the right page's bookmark. */
+"bookmarks.page.right" = "Halaman kanan";
+/* Menu item in the reader's bookmark button while two pages show side by side: adds or removes the left page's bookmark. */
+"bookmarks.page.left" = "Halaman kiri";
 "bookmarks.collections" = "Koleksi";
 "bookmarks.collections.add" = "Tambah koleksi";
 "bookmarks.highlights" = "Sorotan";

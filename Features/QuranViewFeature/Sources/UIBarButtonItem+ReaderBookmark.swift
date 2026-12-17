@@ -10,6 +10,8 @@ import NoorUI
 #if QURAN_SYNC
 import QuranAnnotations
 #endif
+import QuranKit
+import QuranLocalization
 import UIKit
 
 /// The reader's bookmark button, in its own bar and in the rail.
@@ -67,13 +69,25 @@ extension UIBarButtonItem {
         }
     }
     #else
+    /// The page bookmark button: a tap acts on the one page on screen, and for a spread of two it opens a menu that
+    /// `configurePageBookmark` fills with both.
+    static func pageBookmark(showsMenu: Bool, tap: @escaping @MainActor @Sendable () -> Void) -> UIBarButtonItem {
+        if showsMenu {
+            UIBarButtonItem(image: NoorSystemImage.bookmarkOutline.uiImage, menu: UIMenu())
+        } else {
+            NavigationBarButton.secondary(image: .bookmarkOutline, accessibilityLabel: l("bookmarks.page.add"), action: tap)
+        }
+    }
+
+    /// Fills the ribbon when any of `pages`, the pages on screen in order, is bookmarked.
     func configurePageBookmark(
-        isBookmarked: Bool,
+        _ pages: [ReaderPageBookmark],
         defaultTintColor: UIColor?,
-        isMac: Bool = ProcessInfo.processInfo.isMacCatalystApp
+        isMac: Bool = ProcessInfo.processInfo.isMacCatalystApp,
+        toggle: @escaping @MainActor (Page) -> Void
     ) {
+        let isBookmarked = pages.contains(where: \.isBookmarked)
         image = (isBookmarked ? NoorSystemImage.bookmark : .bookmarkOutline).uiImage
-        accessibilityLabel = l(isBookmarked ? "bookmarks.page.remove" : "bookmarks.page.add")
         if isMac, isBookmarked {
             // The Mac toolbar fills a tinted button with its tint, so the ribbon itself is red there.
             image = image?.withTintColor(.systemRed, renderingMode: .alwaysOriginal)
@@ -81,6 +95,29 @@ extension UIBarButtonItem {
         } else {
             tintColor = isBookmarked ? .systemRed : defaultTintColor
         }
+        guard menu != nil else {
+            accessibilityLabel = l(isBookmarked ? "bookmarks.page.remove" : "bookmarks.page.add")
+            return
+        }
+        accessibilityLabel = l("bookmarks.page.add")
+        accessibilityValue = pages.filter(\.isBookmarked).map(\.page.localizedName).joined(separator: l("list.separator"))
+        // The Quran reads right to left, so a spread's first page is on the right in every language.
+        let actions = zip(pages, ["bookmarks.page.right", "bookmarks.page.left"]).map { page, title in
+            let action = UIAction(title: l(title), state: page.isBookmarked ? .on : .off) { _ in toggle(page.page) }
+            if #available(iOS 16.0, *) {
+                action.subtitle = page.page.localizedName
+            }
+            return action
+        }
+        menu = UIMenu(title: l("bookmarks.page.add"), children: actions)
     }
     #endif
 }
+
+#if !QURAN_SYNC
+/// A page on screen and whether it's bookmarked.
+struct ReaderPageBookmark: Equatable {
+    let page: Page
+    let isBookmarked: Bool
+}
+#endif

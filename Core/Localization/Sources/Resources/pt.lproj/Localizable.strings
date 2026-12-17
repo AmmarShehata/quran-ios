@@ -228,6 +228,10 @@
 "bookmarks.page.add" = "Adicionar página aos Favoritos";
 /* VoiceOver label for the reader's button that removes the current page bookmark. */
 "bookmarks.page.remove" = "Remover página dos Favoritos";
+/* Menu item in the reader's bookmark button while two pages show side by side: adds or removes the right page's bookmark. */
+"bookmarks.page.right" = "Página direita";
+/* Menu item in the reader's bookmark button while two pages show side by side: adds or removes the left page's bookmark. */
+"bookmarks.page.left" = "Página esquerda";
 "bookmarks.collections" = "Coleções";
 "bookmarks.collections.add" = "Adicionar coleção";
 "bookmarks.highlights" = "Destaques";

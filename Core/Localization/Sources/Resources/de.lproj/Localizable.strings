@@ -228,6 +228,10 @@
 "bookmarks.page.add" = "Lesezeichen für diese Seite hinzufügen";
 /* VoiceOver label for the reader's button that removes the current page bookmark. */
 "bookmarks.page.remove" = "Seiten-Lesezeichen entfernen";
+/* Menu item in the reader's bookmark button while two pages show side by side: adds or removes the right page's bookmark. */
+"bookmarks.page.right" = "Rechte Seite";
+/* Menu item in the reader's bookmark button while two pages show side by side: adds or removes the left page's bookmark. */
+"bookmarks.page.left" = "Linke Seite";
 "bookmarks.collections" = "Sammlungen";
 "bookmarks.collections.add" = "Sammlung hinzufügen";
 "bookmarks.highlights" = "Hervorhebungen";

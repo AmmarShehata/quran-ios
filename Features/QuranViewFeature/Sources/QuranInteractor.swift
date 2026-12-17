@@ -52,7 +52,7 @@ protocol QuranPresentable: UIViewController {
     func updateReadingBookmark(_ button: ReaderReadingBookmarkButton)
     func showToast(_ toast: Toast)
     #else
-    func updateBookmark(_ isBookmarked: Bool)
+    func updatePageBookmarks(_ pages: [ReaderPageBookmark])
     #endif
 
     /// Presents the share sheet; `completion` runs once, when it is done, with the picked activity.
@@ -548,7 +548,7 @@ final class QuranInteractor: WordPointerListener, ContentListener, NoteEditorLis
     }
 
     #if !QURAN_SYNC
-    func toogleBookmark() async {
+    func toggleBookmark(on page: Page) async {
         guard !isBookmarkMutationInFlight else {
             logger.info("Quran: ignore bookmark tap while mutation is in progress")
             return
@@ -557,29 +557,13 @@ final class QuranInteractor: WordPointerListener, ContentListener, NoteEditorLis
         defer { isBookmarkMutationInFlight = false }
 
         logger.info("Quran: onBookmarkBarButtonTapped")
-        let pages = visiblePages
-        let visibleBookmarks = pageBookmarks.filter { pages.contains($0.page) }
-
         do {
-            let analytics = deps.analytics
-            let service = deps.pageBookmarkService
-            try await withThrowingTaskGroup(of: Void.self) { group in
-                if visibleBookmarks.isEmpty {
-                    for page in pages {
-                        group.addTask {
-                            analytics.bookmarkPage(page)
-                            try await service.insertPageBookmark(page)
-                        }
-                    }
-                } else {
-                    for bookmark in visibleBookmarks {
-                        group.addTask {
-                            analytics.removeBookmarkPage(bookmark.page)
-                            try await service.removePageBookmark(bookmark)
-                        }
-                    }
-                }
-                try await group.waitForAll()
+            if let bookmark = pageBookmarks.first(where: { $0.page == page }) {
+                deps.analytics.removeBookmarkPage(page)
+                try await deps.pageBookmarkService.removePageBookmark(bookmark)
+            } else {
+                deps.analytics.bookmarkPage(page)
+                try await deps.pageBookmarkService.insertPageBookmark(page)
             }
         } catch {
             crasher.recordError(error, reason: "Failed to toggle page bookmark")
@@ -723,20 +707,14 @@ final class QuranInteractor: WordPointerListener, ContentListener, NoteEditorLis
         }
     }
 
-    #if !QURAN_SYNC
-    private func bookmarked(_ pages: [Page]) -> Bool {
-        let visibleBookmarks = pageBookmarks.filter { pages.contains($0.page) }
-        return !visibleBookmarks.isEmpty
-    }
-    #endif
-
     private func showPageBookmarkIfNeeded(for pages: [Page]) {
         #if QURAN_SYNC
         if let button = readingBookmarks.button(for: pages) {
             presenter?.updateReadingBookmark(button)
         }
         #else
-        presenter?.updateBookmark(bookmarked(pages))
+        let bookmarkedPages = Set(pageBookmarks.map(\.page))
+        presenter?.updatePageBookmarks(pages.sorted().map { .init(page: $0, isBookmarked: bookmarkedPages.contains($0)) })
         #endif
     }
 }

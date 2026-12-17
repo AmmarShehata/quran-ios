@@ -228,6 +228,10 @@
 "bookmarks.page.add" = "Sahifani xatchoʻplash";
 /* VoiceOver label for the reader's button that removes the current page bookmark. */
 "bookmarks.page.remove" = "Sahifa xatchoʻpini oʻchirish";
+/* Menu item in the reader's bookmark button while two pages show side by side: adds or removes the right page's bookmark. */
+"bookmarks.page.right" = "Oʻng sahifa";
+/* Menu item in the reader's bookmark button while two pages show side by side: adds or removes the left page's bookmark. */
+"bookmarks.page.left" = "Chap sahifa";
 "bookmarks.collections" = "To‘plamlar";
 "bookmarks.collections.add" = "To‘plam qo‘shish";
 "bookmarks.highlights" = "Ajratilganlar";
