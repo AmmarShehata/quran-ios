@@ -34,7 +34,8 @@ private struct MoreMenuRootView: View {
     var body: some View {
         PreferredContentSizeMatchesScrollView {
             ScrollView {
-                VStack(spacing: 0) {
+                // Mac draws the toggles as checkboxes only as wide as their titles.
+                VStack(alignment: .leading, spacing: 0) {
                     let groups = visibleGroups
                     ForEach(groups, id: \.self) { group in
                         if group != groups.first {
