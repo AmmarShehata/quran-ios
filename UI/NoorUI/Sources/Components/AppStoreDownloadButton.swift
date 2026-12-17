@@ -35,6 +35,7 @@ struct AppStoreDownloadButton: View {
                 }
             }
             .frame(width: length, height: length)
+            .macHoverHighlight(in: Circle())
         }
         .buttonStyle(.borderless)
     }

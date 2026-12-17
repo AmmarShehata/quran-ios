@@ -322,8 +322,10 @@ private extension View {
                     .opacity(isPressed ? 1 : 0)
                     .clipShape(Capsule())
             }
+            .macHoverHighlight(in: Capsule())
         } else {
             background(BannerBackground(color: isPressed ? .systemFill : Color.clear))
+                .macHoverHighlight(in: RoundedRectangle(cornerRadius: Dimensions.cornerRadius))
         }
     }
 

@@ -16,9 +16,17 @@ import UIx
 public final class CircularDownloadProgressButton: UIButton {
     // MARK: Lifecycle
 
-    public init(cancel: UIAction) {
+    public init(cancel: UIAction, isMac: Bool = ProcessInfo.processInfo.isMacCatalystApp) {
         super.init(frame: .zero)
         addAction(cancel, for: .primaryActionTriggered)
+
+        if isMac {
+            hoverView.isUserInteractionEnabled = false
+            hoverView.isHidden = true
+            hoverView.backgroundColor = .systemFill
+            addSubview(hoverView)
+            addGestureRecognizer(UIHoverGestureRecognizer(target: self, action: #selector(onHover(_:))))
+        }
 
         progressView.isUserInteractionEnabled = false
         addAutoLayoutSubview(progressView)
@@ -59,6 +67,23 @@ public final class CircularDownloadProgressButton: UIButton {
         // Room to tap around the ring.
         let side = scaled(26) + scaled(16)
         return CGSize(width: side, height: side)
+    }
+
+    override public func layoutSubviews() {
+        super.layoutSubviews()
+        let side = min(bounds.width, bounds.height)
+        hoverView.frame = CGRect(x: bounds.midX - side / 2, y: bounds.midY - side / 2, width: side, height: side)
+        hoverView.layer.cornerRadius = side / 2
+    }
+
+    // MARK: Internal
+
+    /// Fills the circle around the ring while the Mac pointer is over it, like `macHoverHighlight(in:)`.
+    let hoverView = UIView()
+
+    @objc
+    func onHover(_ recognizer: UIHoverGestureRecognizer) {
+        hoverView.isHidden = recognizer.state != .began && recognizer.state != .changed
     }
 
     // MARK: Private
