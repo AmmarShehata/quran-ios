@@ -78,7 +78,7 @@ final class HomeViewController: UIHostingController<HomeView> {
         // The Mac title bar shows no title view, so the switch sits in the middle of the toolbar.
         if traitCollection.userInterfaceIdiom == .mac, #available(iOS 16.0, *) {
             navigationItem.style = .browser
-            navigationItem.centerItemGroups = [UIBarButtonItem(customView: segmentedControl).creatingFixedGroup()]
+            navigationItem.centerItemGroups = [SegmentedBarButtonItem(segmentedControl: segmentedControl).creatingFixedGroup()]
         } else {
             navigationItem.titleView = segmentedControl
         }
