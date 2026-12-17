@@ -88,6 +88,10 @@ public struct NoorBasicSection<Content: View>: View {
     /// Expanding only the content shape covers that margin without changing the layout.
     private let headerHitSlop: CGFloat = 10
 
+    /// The hover grey reaches a little past the label, and stays clear of the rows under it.
+    private let headerHoverOutset: CGFloat = 4
+    private let headerHoverCornerRadius: CGFloat = 6
+
     @ViewBuilder
     private func collapsibleHeader(isExpanded: Binding<Bool>) -> some View {
         Button {
@@ -105,6 +109,7 @@ public struct NoorBasicSection<Content: View>: View {
                     .rotationEffect(.degrees(isExpanded.wrappedValue ? 0 : -90))
             }
             .contentShape(Rectangle().inset(by: -headerHitSlop))
+            .macHoverHighlight(in: RoundedRectangle(cornerRadius: headerHoverCornerRadius).inset(by: -headerHoverOutset))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title ?? "")
