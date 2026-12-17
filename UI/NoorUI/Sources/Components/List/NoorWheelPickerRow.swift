@@ -8,7 +8,8 @@
 import SwiftUI
 import UIx
 
-/// A list row that shows its current value and expands an inline wheel to pick another.
+/// A list row that shows its current value and expands an inline wheel to pick another. On Mac, a pop-up button
+/// takes the wheel's place.
 public struct NoorWheelPickerRow<Item: Hashable, ItemLabel: View>: View {
     // MARK: Lifecycle
 
@@ -17,41 +18,26 @@ public struct NoorWheelPickerRow<Item: Hashable, ItemLabel: View>: View {
         image: NoorSystemImage? = nil,
         items: [Item],
         selection: Binding<Item>,
+        isMac: Bool = ProcessInfo.processInfo.isMacCatalystApp,
         @ViewBuilder itemLabel: @escaping (Item) -> ItemLabel
     ) {
         self.title = title
         self.image = image
         self.items = items
         _selection = selection
+        self.isMac = isMac
         self.itemLabel = itemLabel
     }
 
     // MARK: Public
 
     public var body: some View {
-        Group {
-            NoorExpandableRowHeader(
-                title: title,
-                image: image,
-                isExpanded: isExpanded,
-                action: toggle
-            ) {
-                itemLabel(selection)
+        if isMac {
+            NoorPopUpRow(title: title, image: image) {
+                picker
             }
-
-            if isExpanded {
-                Picker(title, selection: $selection) {
-                    ForEach(items, id: \.self) { item in
-                        itemLabel(item)
-                            .tag(item)
-                    }
-                }
-                .pickerStyle(.wheel)
-                .labelsHidden()
-                .frame(maxWidth: .infinity)
-                .frame(height: pickerHeight)
-                .clipped()
-            }
+        } else {
+            wheelRows
         }
     }
 
@@ -64,7 +50,39 @@ public struct NoorWheelPickerRow<Item: Hashable, ItemLabel: View>: View {
     private let title: String
     private let image: NoorSystemImage?
     private let items: [Item]
+    private let isMac: Bool
     private let itemLabel: (Item) -> ItemLabel
+
+    private var wheelRows: some View {
+        Group {
+            NoorExpandableRowHeader(
+                title: title,
+                image: image,
+                isExpanded: isExpanded,
+                action: toggle
+            ) {
+                itemLabel(selection)
+            }
+
+            if isExpanded {
+                picker
+                    .pickerStyle(.wheel)
+                    .labelsHidden()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: pickerHeight)
+                    .clipped()
+            }
+        }
+    }
+
+    private var picker: some View {
+        Picker(title, selection: $selection) {
+            ForEach(items, id: \.self) { item in
+                itemLabel(item)
+                    .tag(item)
+            }
+        }
+    }
 
     private func toggle() {
         withAnimation(NoorAnimation.standard) {

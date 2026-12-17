@@ -57,6 +57,51 @@ public struct NoorMenuRow<Item: Hashable, ItemLabel: View>: View {
     // MARK: Public
 
     public var body: some View {
+        if ProcessInfo.processInfo.isMacCatalystApp {
+            popUpRow
+        } else {
+            menuRow
+        }
+    }
+
+    // MARK: Private
+
+    private let title: String
+    private let image: NoorSystemImage?
+    private let items: [Item]
+    private let selectedItem: Item?
+    private let value: String
+    private let onSelect: (Item) -> Void
+    private let itemLabel: (Item) -> ItemLabel
+
+    private var popUpRow: some View {
+        NoorPopUpRow(title: title, image: image) {
+            Picker(title, selection: popUpSelection) {
+                // A pop-up button shows its selected item, so a value that is none of the items needs one.
+                if selectedItem == nil {
+                    Text(value)
+                        .tag(Item?.none)
+                }
+                ForEach(items, id: \.self) { item in
+                    itemLabel(item)
+                        .tag(Item?.some(item))
+                }
+            }
+        }
+    }
+
+    private var popUpSelection: Binding<Item?> {
+        Binding(
+            get: { selectedItem },
+            set: { item in
+                if let item {
+                    onSelect(item)
+                }
+            }
+        )
+    }
+
+    private var menuRow: some View {
         Menu {
             ForEach(items, id: \.self) { item in
                 Toggle(isOn: isSelected(item)) {
@@ -76,16 +121,6 @@ public struct NoorMenuRow<Item: Hashable, ItemLabel: View>: View {
             }
         }
     }
-
-    // MARK: Private
-
-    private let title: String
-    private let image: NoorSystemImage?
-    private let items: [Item]
-    private let selectedItem: Item?
-    private let value: String
-    private let onSelect: (Item) -> Void
-    private let itemLabel: (Item) -> ItemLabel
 
     private func isSelected(_ item: Item) -> Binding<Bool> {
         Binding(
