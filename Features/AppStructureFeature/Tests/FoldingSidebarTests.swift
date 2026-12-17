@@ -56,6 +56,19 @@ final class FoldingSidebarTests: XCTestCase {
         XCTAssertEqual(insets, [SidebarRail.width, SidebarRail.width])
     }
 
+    func test_draggingTheEdge_foldsOnlyWellPastTheMinimumWidth() {
+        sidebar.dragEdge(to: 190, sidebarWidth: 191)
+        sidebar.dragEdge(to: 130, sidebarWidth: 144)
+        XCTAssertFalse(sidebar.isFolded)
+
+        sidebar.dragEdge(to: 100, sidebarWidth: 144)
+        XCTAssertTrue(sidebar.isFolded)
+
+        // The rest of the same drag leaves it folded.
+        sidebar.dragEdge(to: 20, sidebarWidth: 84)
+        XCTAssertTrue(sidebar.isFolded)
+    }
+
     // MARK: Private
 
     private let tabBarController = UITabBarController()

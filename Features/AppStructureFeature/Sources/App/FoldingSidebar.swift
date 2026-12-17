@@ -12,7 +12,7 @@ import UIKit
 /// `SidebarRail` takes its place.
 @available(iOS 18.0, *)
 @MainActor
-final class FoldingSidebar: NSObject, UITabBarController.Sidebar.Delegate {
+final class FoldingSidebar: NSObject, UITabBarController.Sidebar.Delegate, UIGestureRecognizerDelegate {
     // MARK: Lifecycle
 
     init(
@@ -32,6 +32,11 @@ final class FoldingSidebar: NSObject, UITabBarController.Sidebar.Delegate {
         self.bottomBarHost = bottomBarHost
         tabBarController.sidebar.bottomBarView = bottomBarHost.view
         tabBarController.sidebar.delegate = self
+
+        let edgeDrag = UIPanGestureRecognizer(target: self, action: #selector(edgeDragged(_:)))
+        edgeDrag.cancelsTouchesInView = false
+        edgeDrag.delegate = self
+        tabBarController.view.addGestureRecognizer(edgeDrag)
     }
 
     // MARK: Internal
@@ -69,13 +74,33 @@ final class FoldingSidebar: NSObject, UITabBarController.Sidebar.Delegate {
         setRailShown(fold.isFolded && !isReading, in: tabBarController)
     }
 
+    /// Folds the sidebar once its edge is dragged closer to the rail's width than to its own. UIKit resizes the
+    /// sidebar with the pointer but stops at a minimum width, so beyond that the pointer leaves the edge behind.
+    func dragEdge(to position: CGFloat, sidebarWidth: CGFloat) {
+        guard !isReading, !fold.isFolded, position < (sidebarWidth + SidebarRail.width) / 2 else { return }
+        toggle()
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard !isReading, !fold.isFolded, let view = gestureRecognizer.view else { return false }
+        return abs(distanceFromLeadingEdge(touch.location(in: view), in: view) - sidebarWidth) <= edgeHitSlop
+    }
+
+    /// Runs beside UIKit's own drag, which resizes the sidebar.
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        true
+    }
+
     func tabBarController(
         _ tabBarController: UITabBarController,
         sidebarVisibilityWillChange sidebar: UITabBarController.Sidebar,
         animator: any UITabBarController.Sidebar.Animating
     ) {
         guard !isUpdating else { return }
-        // UIKit changed it, such as when the user drags the sidebar's edge closed. That folds it.
+        // UIKit changed it on its own. Where it hides the sidebar, fold it instead.
         Task { [weak self] in
             guard let self, let sidebar = self.tabBarController?.sidebar else { return }
             if sidebar.isHidden, !isReading, !fold.isFolded {
@@ -96,6 +121,25 @@ final class FoldingSidebar: NSObject, UITabBarController.Sidebar.Delegate {
     private var railHost: UIHostingController<SidebarRail>?
     /// Keeps the bottom bar's SwiftUI host alive; the sidebar holds only its view.
     private var bottomBarHost: UIViewController?
+
+    /// How far from the sidebar's edge a drag of it can start.
+    private let edgeHitSlop: CGFloat = 8
+
+    /// The space the sidebar takes from the section beside it.
+    private var sidebarWidth: CGFloat {
+        guard let view = tabBarController?.selectedViewController?.view else { return 0 }
+        return view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? view.safeAreaInsets.right : view.safeAreaInsets.left
+    }
+
+    private func distanceFromLeadingEdge(_ point: CGPoint, in view: UIView) -> CGFloat {
+        view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? view.bounds.width - point.x : point.x
+    }
+
+    @objc
+    private func edgeDragged(_ recognizer: UIPanGestureRecognizer) {
+        guard recognizer.state == .changed, let view = recognizer.view else { return }
+        dragEdge(to: distanceFromLeadingEdge(recognizer.location(in: view), in: view), sidebarWidth: sidebarWidth)
+    }
 
     private func setRailShown(_ isShown: Bool, in tabBarController: UITabBarController) {
         railHost?.view.isHidden = !isShown
