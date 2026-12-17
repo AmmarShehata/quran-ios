@@ -72,7 +72,7 @@ public struct SingleChoiceSelectorView<Item: Hashable>: View {
             } label: {
                 SingleChoiceRow(text: itemText(item), selected: item == selected)
             }
-            .listRowBackground(showsBackground ? nil : Color.clear)
+            .macHoverListRow(background: showsBackground ? nil : .clear)
         }
     }
 }

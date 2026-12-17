@@ -7,6 +7,7 @@
 
 import Localization
 import SwiftUI
+import UIx
 
 /// A list row that shows its current value and expands an inline editor, such as a wheel,
 /// in the rows beneath it. While expanded, the value and chevron take the app tint.
