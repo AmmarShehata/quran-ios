@@ -109,7 +109,7 @@ struct AudioToolbarItemFactory {
 
     private func rateItem(_ rate: Float) -> UIBarButtonItem {
         let item = UIBarButtonItem(title: PlaybackSpeed.formatted(rate), menu: rateMenu(rate, inline: true))
-        item.tintColor = .label
+        item.tintColor = NavigationBarButton.neutralTint()
         item.accessibilityLabel = l("audio.playback-speed")
         item.menuRepresentation = rateMenu(rate, inline: false)
         return item
@@ -147,7 +147,7 @@ struct AudioToolbarItemFactory {
         ]
         let title = l("audio.playback.title")
         let item = UIBarButtonItem(image: NoorSystemImage.audio.uiImage, menu: UIMenu(children: children))
-        item.tintColor = .label
+        item.tintColor = NavigationBarButton.neutralTint()
         item.accessibilityLabel = title
         item.menuRepresentation = UIMenu(title: title, image: NoorSystemImage.audio.uiImage, children: children)
         decorate(item, options: options)

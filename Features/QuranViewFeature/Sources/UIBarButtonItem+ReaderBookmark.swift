@@ -67,10 +67,20 @@ extension UIBarButtonItem {
         }
     }
     #else
-    func configurePageBookmark(isBookmarked: Bool, defaultTintColor: UIColor?) {
+    func configurePageBookmark(
+        isBookmarked: Bool,
+        defaultTintColor: UIColor?,
+        isMac: Bool = ProcessInfo.processInfo.isMacCatalystApp
+    ) {
         image = (isBookmarked ? NoorSystemImage.bookmark : .bookmarkOutline).uiImage
         accessibilityLabel = l(isBookmarked ? "bookmarks.page.remove" : "bookmarks.page.add")
-        tintColor = isBookmarked ? .systemRed : defaultTintColor
+        if isMac, isBookmarked {
+            // The Mac toolbar fills a tinted button with its tint, so the ribbon itself is red there.
+            image = image?.withTintColor(.systemRed, renderingMode: .alwaysOriginal)
+            tintColor = nil
+        } else {
+            tintColor = isBookmarked ? .systemRed : defaultTintColor
+        }
     }
     #endif
 }

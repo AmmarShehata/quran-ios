@@ -16,7 +16,7 @@ import UIx
 @MainActor
 public enum NavigationBarButton {
     public static func edit(action: @escaping @MainActor @Sendable () -> Void) -> UIBarButtonItem {
-        button(systemItem: .edit, tintColor: .label, action: action)
+        button(systemItem: .edit, tintColor: neutralTint(), action: action)
     }
 
     /// Done keeps its place when the bar runs out of room, like in iPhone Duo's vertical bar, so finishing
@@ -30,13 +30,13 @@ public enum NavigationBarButton {
     }
 
     public static func close(action: @escaping @MainActor @Sendable () -> Void) -> UIBarButtonItem {
-        button(systemItem: .close, tintColor: .label, action: action)
+        button(systemItem: .close, tintColor: neutralTint(), action: action)
     }
 
     /// Backs out of an editing flow without committing it, opposite Done. Like Done, it keeps its place when
     /// the bar runs out of room, so backing out never hides in an overflow menu.
     public static func cancel(action: @escaping @MainActor @Sendable () -> Void) -> UIBarButtonItem {
-        let button = button(systemItem: .cancel, tintColor: .label, action: action)
+        let button = button(systemItem: .cancel, tintColor: neutralTint(), action: action)
         if #available(iOS 27.0, *) {
             button.visibilityPriority = .high
         }
@@ -75,7 +75,7 @@ public enum NavigationBarButton {
         button(
             image: symbol(image, glassSymbolScale: glassSymbolScale),
             title: accessibilityLabel,
-            tintColor: .label,
+            tintColor: neutralTint(),
             action: action
         )
     }
@@ -89,7 +89,7 @@ public enum NavigationBarButton {
     }
 
     public static func overflow(action: @escaping @MainActor @Sendable () -> Void) -> UIBarButtonItem {
-        button(image: overflowImage, tintColor: .label, action: action)
+        button(image: overflowImage, tintColor: neutralTint(), action: action)
     }
 
     public static func overflow(menu: UIMenu) -> UIBarButtonItem {
@@ -97,8 +97,14 @@ public enum NavigationBarButton {
             image: overflowImage,
             menu: menu
         )
-        button.tintColor = .label
+        button.tintColor = neutralTint()
         return button
+    }
+
+    /// The tint of a button that shouldn't take the app's: none on Mac, where the toolbar fills a tinted button
+    /// with its tint (a black circle for `.label`) and already draws an untinted one in the label color.
+    public static func neutralTint(isMac: Bool = ProcessInfo.processInfo.isMacCatalystApp) -> UIColor? {
+        isMac ? nil : .label
     }
 
     /// Liquid Glass already wraps each bar button in a circle, so a circled ellipsis would draw two.

@@ -38,6 +38,11 @@ final class NavigationActionsTests: XCTestCase {
         )
     }
 
+    func test_neutralButtons_haveNoTintOnMacWhichWouldFillThem() {
+        XCTAssertNil(NavigationBarButton.neutralTint(isMac: true))
+        XCTAssertEqual(NavigationBarButton.neutralTint(isMac: false), .label)
+    }
+
     func test_doneAndCancelButtons_keepTheirPlaceWhenTheBarRunsOutOfRoom() throws {
         guard #available(iOS 27.0, *) else {
             throw XCTSkip("Bar item visibility priority needs iOS 27.")

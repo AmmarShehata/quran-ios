@@ -179,7 +179,7 @@ final class ReaderRail {
     }
     #else
     func updatePageBookmark(isBookmarked: Bool) {
-        bookmarkItem.configurePageBookmark(isBookmarked: isBookmarked, defaultTintColor: .label)
+        bookmarkItem.configurePageBookmark(isBookmarked: isBookmarked, defaultTintColor: NavigationBarButton.neutralTint())
     }
     #endif
 
