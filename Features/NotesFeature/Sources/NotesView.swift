@@ -120,7 +120,7 @@ private struct NotesViewUI: View {
                     scrollableNoData
                 }
             } else {
-                NoorList(selectsRowsOnMac: true) {
+                NoorList {
                     if showsTip {
                         Section {
                             highlightsTip

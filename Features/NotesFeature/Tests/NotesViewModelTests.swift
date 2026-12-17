@@ -82,14 +82,14 @@ final class NotesViewModelTests: XCTestCase {
 
         XCTAssertNil(sut.deleteItemAfterConfirmation(item))
         XCTAssertEqual(sut.notes, [item])
-        XCTAssertEqual(sut.notesToDelete, [item])
+        XCTAssertEqual(sut.noteToDelete, item)
 
         await sut.confirmDeletion()
 
         let notes = try await storedNotes()
         XCTAssertTrue(notes.isEmpty)
         XCTAssertTrue(sut.notes.isEmpty)
-        XCTAssertTrue(sut.notesToDelete.isEmpty)
+        XCTAssertNil(sut.noteToDelete)
     }
 
     func test_cancelDeletion_keepsTheNote() async throws {

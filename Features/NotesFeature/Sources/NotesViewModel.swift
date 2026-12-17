@@ -98,8 +98,8 @@ final class NotesViewModel: ObservableObject {
     @Published private(set) var isHighlightsTipDismissed: Bool
     #endif
     @Published var notes: [NoteItem] = []
-    /// Notes waiting for the user to confirm their deletion.
-    @Published private(set) var notesToDelete: [NoteItem] = []
+    /// The note waiting for the user to confirm its deletion.
+    @Published private(set) var noteToDelete: NoteItem?
     @Published var searchTerm: String = ""
     @Published var reading: Reading
 
@@ -243,28 +243,26 @@ final class NotesViewModel: ObservableObject {
         }
     }
 
-    /// Deletes a highlight right away but asks about a note with text, as the note editor does. For Mac, where one
-    /// key press deletes the selected notes.
+    /// Deletes a highlight right away but asks about a note with text, as the note editor does. For Mac, where
+    /// Delete is one click in the right-click menu.
     func deleteItemAfterConfirmation(_ item: NoteItem) -> AsyncAction? {
         guard !item.noteText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return deleteItem(item)
         }
-        if !notesToDelete.contains(where: { $0.id == item.id }) {
-            notesToDelete.append(item)
-        }
+        noteToDelete = item
         return nil
     }
 
     func confirmDeletion() async {
-        let operations = notesToDelete.compactMap { deleteItem($0) }
-        notesToDelete = []
-        for operation in operations {
-            await operation()
+        guard let item = noteToDelete else {
+            return
         }
+        noteToDelete = nil
+        await deleteItem(item)?()
     }
 
     func cancelDeletion() {
-        notesToDelete = []
+        noteToDelete = nil
     }
 
     func prepareNotesForSharing() async throws -> String {

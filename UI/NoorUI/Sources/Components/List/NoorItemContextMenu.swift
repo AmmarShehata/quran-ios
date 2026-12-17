@@ -11,9 +11,10 @@ public extension View {
         isEnabled: Bool = true,
         open: @escaping @MainActor () -> Void,
         rename: (@MainActor () -> Void)? = nil,
+        editNote: (@MainActor () -> Void)? = nil,
         deleteAll: (@MainActor () -> Void)? = nil
     ) -> some View {
-        modifier(NoorItemContextMenu(isEnabled: isEnabled, open: open, rename: rename, deleteAll: deleteAll))
+        modifier(NoorItemContextMenu(isEnabled: isEnabled, open: open, rename: rename, editNote: editNote, deleteAll: deleteAll))
     }
 }
 
@@ -21,6 +22,7 @@ private struct NoorItemContextMenu: ViewModifier {
     let isEnabled: Bool
     let open: @MainActor () -> Void
     let rename: (@MainActor () -> Void)?
+    let editNote: (@MainActor () -> Void)?
     let deleteAll: (@MainActor () -> Void)?
 
     @Environment(\.noorListRowDelete) private var delete
@@ -28,8 +30,8 @@ private struct NoorItemContextMenu: ViewModifier {
     func body(content: Content) -> some View {
         content
             .contextMenu {
-                if isEnabled, rename != nil || delete != nil || deleteAll != nil {
-                    NoorItemMenuItems(open: open, rename: rename, delete: delete, deleteAll: deleteAll)
+                if isEnabled, rename != nil || editNote != nil || delete != nil || deleteAll != nil {
+                    NoorItemMenuItems(open: open, rename: rename, editNote: editNote, delete: delete, deleteAll: deleteAll)
                 }
             }
             .modifier(NoorListRowOwnMenu())
@@ -40,6 +42,7 @@ private struct NoorItemContextMenu: ViewModifier {
 struct NoorItemMenuItems: View {
     let open: @MainActor () -> Void
     var rename: (@MainActor () -> Void)?
+    var editNote: (@MainActor () -> Void)?
     var delete: (@MainActor () -> Void)?
     let deleteAll: (@MainActor () -> Void)?
 
@@ -50,6 +53,11 @@ struct NoorItemMenuItems: View {
         if let rename {
             Button(action: rename) {
                 Label { Text(l("bookmarks.collections.rename")) } icon: { NoorSystemImage.edit.image }
+            }
+        }
+        if let editNote {
+            Button(action: editNote) {
+                Label { Text(l("ayah.menu.edit-note")) } icon: { NoorSystemImage.edit.image }
             }
         }
         if let delete {

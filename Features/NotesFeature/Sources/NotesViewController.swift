@@ -49,8 +49,7 @@ final class NotesViewController: UIHostingController<NotesView>, UISearchBarDele
             }
             .store(in: &cancellables)
 
-        // The next main-queue turn, so deleting several selected notes asks once.
-        viewModel.$notesToDelete
+        viewModel.$noteToDelete
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.confirmDeletionIfNeeded() }
             .store(in: &cancellables)
@@ -89,7 +88,7 @@ final class NotesViewController: UIHostingController<NotesView>, UISearchBarDele
     private var cancellables: Set<AnyCancellable> = []
 
     private func confirmDeletionIfNeeded() {
-        guard !viewModel.notesToDelete.isEmpty else {
+        guard viewModel.noteToDelete != nil else {
             return
         }
         // An active search is itself presented, and a controller presents only one other.

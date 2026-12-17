@@ -12,7 +12,7 @@ import SwiftUI
 import UIx
 
 /// A row of a Mac `NoorList` that puts what the user saved beside the Quran text it's about, such as a note or a
-/// page bookmark. A click selects the row; double-click or Return opens it.
+/// page bookmark. A click opens it; right-click also has Delete when the row can be deleted.
 public struct MacVerseRow: View {
     public enum Marker {
         /// A bar in a highlight color.
@@ -50,9 +50,8 @@ public struct MacVerseRow: View {
                     title.view(ofSize: .body)
                         .lineLimit(3)
                         .truncationMode(.tail)
-                        .modifier(MacRowTextColor())
                     details.view(ofSize: .footnote)
-                        .modifier(MacRowTextColor(isSecondary: true))
+                        .foregroundColor(.secondaryLabel)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -63,7 +62,7 @@ public struct MacVerseRow: View {
             if let edit {
                 Button(action: edit) {
                     NoorSystemImage.edit.image
-                        .modifier(MacRowTextColor(isSecondary: true))
+                        .foregroundColor(.secondaryLabel)
                         .padding(buttonPadding)
                         .contentShape(Circle())
                 }
@@ -73,9 +72,13 @@ public struct MacVerseRow: View {
         }
         .padding(.vertical, verticalPadding)
         .contentShape(Rectangle())
+        .foregroundColor(.primary)
         .macHoverListRow()
-        .noorListRowOpen(open)
-        .noorListRowEdit(edit)
+        // Not a Button around the row, which would take the pencil's clicks.
+        .onTapGesture(perform: open)
+        .accessibilityAction(.default, open)
+        .accessibilityAddTraits(.isButton)
+        .noorItemContextMenu(open: open, editNote: edit)
     }
 
     // MARK: Private
@@ -113,50 +116,17 @@ public struct MacVerseRow: View {
     private var quranTextView: some View {
         HStack {
             quranText?.view(ofSize: .caption)
-                .modifier(MacRowTextColor(isSecondary: true))
+                .foregroundColor(.secondaryLabel)
             Spacer(minLength: 0)
         }
         .environment(\.layoutDirection, .rightToLeft)
     }
 }
 
-/// Text that stays readable on a selected row, which the system fills with the app tint.
-private struct MacRowTextColor: ViewModifier {
-    var isSecondary = false
-
-    func body(content: Content) -> some View {
-        if #available(iOS 17.0, *) {
-            ProminentText(isSecondary: isSecondary, content: content)
-        } else {
-            content.foregroundColor(isSecondary ? .secondaryLabel : .primary)
-        }
-    }
-}
-
-@available(iOS 17.0, *)
-private struct ProminentText<Content: View>: View {
-    let isSecondary: Bool
-    let content: Content
-
-    @Environment(\.backgroundProminence) private var backgroundProminence
-
-    var body: some View {
-        content.foregroundColor(color)
-    }
-
-    private var color: Color {
-        if backgroundProminence == .increased {
-            Color(.systemBackground).opacity(isSecondary ? 0.8 : 1)
-        } else {
-            isSecondary ? .secondaryLabel : .primary
-        }
-    }
-}
-
 #Preview {
     let quran = Quran.hafsMadani1405
     let text: QuranText = "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ"
-    return NoorList(selectsRowsOnMac: true) {
+    return NoorList {
         MacVerseRow(
             marker: .color(.purple),
             title: "Worship and asking for help come together in this ayah.",

@@ -57,7 +57,7 @@ private struct BookmarksViewUI: View {
             if bookmarks.isEmpty {
                 noData
             } else {
-                NoorList(selectsRowsOnMac: true) {
+                NoorList {
                     NoorSection(bookmarks, onDelete: deleteAction) { bookmark in
                         if showsPageOpenings {
                             macRow(bookmark)
