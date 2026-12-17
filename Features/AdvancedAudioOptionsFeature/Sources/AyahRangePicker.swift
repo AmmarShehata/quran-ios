@@ -20,19 +20,6 @@ struct AyahRangePicker: View {
     @State private var expandedBoundary: Boundary?
 
     var body: some View {
-        if ProcessInfo.processInfo.isMacCatalystApp {
-            NoorPopUpRow(title: l("audio.range.from"), image: .rangeStart) {
-                AyahPopUps(selection: fromVerse, minimum: nil, onSelection: updateFromVerseTo)
-            }
-            NoorPopUpRow(title: l("audio.range.to"), image: .rangeEnd) {
-                AyahPopUps(selection: toVerse, minimum: fromVerse, onSelection: updateToVerseTo)
-            }
-        } else {
-            wheelRows
-        }
-    }
-
-    private var wheelRows: some View {
         Group {
             BoundaryRow(
                 title: l("audio.range.from"),
@@ -122,63 +109,38 @@ private struct AyahWheelPicker: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Picker(l("surah"), selection: model.suraBinding(onSelection)) {
-                ForEach(model.suras) { sura in
-                    let reference: MultipartText = "\(sura.localizedSuraNumber). \(sura: sura)"
-                    reference
-                        .view(ofSize: .body, allowsWrapping: false)
-                        .tag(sura)
-                }
+            NoorWheelPicker(title: l("surah"), items: model.suras, selection: suraBinding) { sura in
+                let reference: MultipartText = "\(sura.localizedSuraNumber). \(sura: sura)"
+                reference
+                    .view(ofSize: .body, allowsWrapping: false)
             }
-            .pickerStyle(.wheel)
-            .labelsHidden()
             .frame(maxWidth: .infinity)
             .clipped()
 
             Divider()
 
-            Picker(l("ayah"), selection: model.ayahBinding(onSelection)) {
-                ForEach(model.ayahs, id: \.self) { ayah in
-                    Text(ayah.localizedAyahNumber)
-                        .tag(ayah)
-                }
+            NoorWheelPicker(title: l("ayah"), items: model.ayahs, selection: ayahBinding) { ayah in
+                Text(ayah.localizedAyahNumber)
             }
-            .pickerStyle(.wheel)
-            .labelsHidden()
             .frame(width: ayahPickerWidth)
             .clipped()
             .id(selection.sura)
         }
         .frame(height: pickerHeight)
     }
-}
 
-/// The surah and ayah as two pop-up buttons, for Mac.
-@MainActor
-private struct AyahPopUps: View {
-    let selection: AyahNumber
-    let minimum: AyahNumber?
-    let onSelection: ItemAction<AyahNumber>
-
-    private var model: AyahWheelPickerModel {
-        AyahWheelPickerModel(selection: selection, minimum: minimum)
+    private var suraBinding: Binding<Sura> {
+        Binding(
+            get: { selection.sura },
+            set: { onSelection(model.selecting(sura: $0)) }
+        )
     }
 
-    var body: some View {
-        Picker(l("surah"), selection: model.suraBinding(onSelection)) {
-            ForEach(model.suras) { sura in
-                // Native menus draw only plain text, not a decorated sura name.
-                Text("\(sura.localizedSuraNumber). \(sura.localizedName())")
-                    .tag(sura)
-            }
-        }
-        Picker(l("ayah"), selection: model.ayahBinding(onSelection)) {
-            ForEach(model.ayahs, id: \.self) { ayah in
-                Text(ayah.localizedAyahNumber)
-                    .tag(ayah)
-            }
-        }
-        .id(selection.sura)
+    private var ayahBinding: Binding<AyahNumber> {
+        Binding(
+            get: { selection },
+            set: { onSelection($0) }
+        )
     }
 }
 
@@ -208,22 +170,5 @@ struct AyahWheelPickerModel {
         }
         let ayah = min(max(selection.ayah, firstAyah), sura.lastVerse.ayah)
         return AyahNumber(sura: sura, ayah: ayah)!
-    }
-}
-
-@MainActor
-private extension AyahWheelPickerModel {
-    func suraBinding(_ onSelection: @escaping ItemAction<AyahNumber>) -> Binding<Sura> {
-        Binding(
-            get: { selection.sura },
-            set: { onSelection(selecting(sura: $0)) }
-        )
-    }
-
-    func ayahBinding(_ onSelection: @escaping ItemAction<AyahNumber>) -> Binding<AyahNumber> {
-        Binding(
-            get: { selection },
-            set: { onSelection($0) }
-        )
     }
 }

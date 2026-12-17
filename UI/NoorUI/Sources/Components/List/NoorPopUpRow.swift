@@ -7,30 +7,27 @@
 
 import SwiftUI
 
-/// A Mac list row with a title and trailing pop-up buttons that show their values.
+/// A Mac list row with a title and a trailing pop-up button that shows its value, for short lists.
 ///
-/// Optimized for Mac, UIKit crashes on wheel pickers, and draws a menu with a whole row as its label as a button that
-/// shows only the row's title.
-public struct NoorPopUpRow<PopUps: View>: View {
+/// Optimized for Mac, UIKit draws a menu whose label is a whole row as a button that shows only the row's title.
+struct NoorPopUpRow<PopUp: View>: View {
     // MARK: Lifecycle
 
-    /// `popUps` are the row's `Picker`s.
-    public init(title: String, image: NoorSystemImage? = nil, @ViewBuilder popUps: () -> PopUps) {
+    /// `popUp` is the row's `Picker`.
+    init(title: String, image: NoorSystemImage? = nil, @ViewBuilder popUp: () -> PopUp) {
         self.title = title
         self.image = image
-        self.popUps = popUps()
+        self.popUp = popUp()
     }
 
-    // MARK: Public
+    // MARK: Internal
 
-    public var body: some View {
+    var body: some View {
         NoorValueRowLabel(title: title, image: image) {
-            HStack {
-                popUps
-            }
-            .pickerStyle(.menu)
-            .labelsHidden()
-            .fixedSize()
+            popUp
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .fixedSize()
         }
     }
 
@@ -38,18 +35,15 @@ public struct NoorPopUpRow<PopUps: View>: View {
 
     private let title: String
     private let image: NoorSystemImage?
-    private let popUps: PopUps
+    private let popUp: PopUp
 }
 
 #Preview {
     NoorList {
         NoorBasicSection {
-            NoorPopUpRow(title: "From", image: .rangeStart) {
-                Picker("Surah", selection: .constant(1)) {
-                    Text("1. Al-Fatihah").tag(1)
-                }
-                Picker("Ayah", selection: .constant(7)) {
-                    Text("7").tag(7)
+            NoorPopUpRow(title: "Playback Speed", image: .playbackSpeed) {
+                Picker("Playback Speed", selection: .constant(1)) {
+                    Text("1×").tag(1)
                 }
             }
         }
