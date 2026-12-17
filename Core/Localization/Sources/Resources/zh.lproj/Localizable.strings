@@ -666,4 +666,6 @@
 "menu.mac.next-page" = "下一页";
 "menu.mac.previous-page" = "上一页";
 "menu.mac.play-pause" = "播放/暂停";
+/* Go menu command, and the title of the sheet it opens: a text field that takes a page number, or the name or number of a surah. */
+"menu.mac.go-to" = "前往页或章";
 "settings.mac.general" = "通用";

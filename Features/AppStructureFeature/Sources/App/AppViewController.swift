@@ -23,6 +23,8 @@ import FeaturesSupport
 import Localization
 import NoorUI
 import QuranKit
+import QuranTextKit
+import SearchFeature
 import SettingsFeature
 import SwiftUI
 import UIKit
@@ -76,6 +78,15 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
     /// Opens the Quran on the deep linked sura or ayah, replacing whatever the home tab
     /// currently shows so links never stack Quran screens on top of each other.
     func navigate(to deepLink: QuranDeepLink) {
+        switch deepLink {
+        case .sura(let sura):
+            navigate(to: QuranLocation.sura(sura))
+        case .ayah(let ayah):
+            navigate(to: QuranLocation.ayah(ayah))
+        }
+    }
+
+    func navigate(to location: QuranLocation) {
         guard let homeTab = viewControllers?.first as? TabViewController else {
             logger.error("Deep link: home tab is unavailable")
             return
@@ -84,7 +95,9 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
         selectedIndex = 0
         homeTab.popToRootViewController(animated: false)
 
-        switch deepLink {
+        switch location {
+        case .page(let page):
+            homeTab.quranNavigator.navigateTo(page: page, lastPage: nil)
         case .sura(let sura):
             homeTab.quranNavigator.navigateTo(page: sura.page, lastPage: nil)
         case .ayah(let ayah):
@@ -125,9 +138,23 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
         }
     }
 
+    /// Menu bar command: asks for a page or sura and opens it.
+    @objc
+    func showGoTo(_ sender: Any?) {
+        let goTo = GoToBuilder().build(
+            open: { [weak self] location in self?.navigate(to: location) },
+            cancel: { [weak self] in self?.dismiss(animated: true) }
+        )
+        // Only a popover can be open here, such as the verse menu; it gives way to the sheet.
+        if presentedViewController != nil {
+            dismiss(animated: false)
+        }
+        present(goTo, animated: true)
+    }
+
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
         switch action {
-        case #selector(showSection(_:)):
+        case #selector(showSection(_:)), #selector(showGoTo(_:)):
             // A sheet finishes first; a popover doesn't block the window.
             let presented = presentedViewController
             return presented == nil || presented?.modalPresentationStyle == .popover

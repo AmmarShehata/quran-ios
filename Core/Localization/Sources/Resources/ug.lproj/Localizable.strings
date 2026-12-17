@@ -666,4 +666,6 @@
 "menu.mac.next-page" = "كېيىنكى بەت";
 "menu.mac.previous-page" = "ئالدىنقى بەت";
 "menu.mac.play-pause" = "قويۇش/توختىتىش";
+/* Go menu command, and the title of the sheet it opens: a text field that takes a page number, or the name or number of a surah. */
+"menu.mac.go-to" = "بەت ياكى سۈرىگە يۆتكىلىش";
 "settings.mac.general" = "ئومۇمىي";

@@ -666,4 +666,6 @@
 "menu.mac.next-page" = "Volgende pagina";
 "menu.mac.previous-page" = "Vorige pagina";
 "menu.mac.play-pause" = "Afspelen/Pauzeren";
+/* Go menu command, and the title of the sheet it opens: a text field that takes a page number, or the name or number of a surah. */
+"menu.mac.go-to" = "Ga naar pagina of soera";
 "settings.mac.general" = "Algemeen";

@@ -99,6 +99,13 @@ public enum MacMenu {
                     input: "f",
                     modifierFlags: .command
                 ),
+                // Preview's shortcut for Go to Page.
+                UIKeyCommand(
+                    title: l("menu.mac.go-to") + "…",
+                    action: #selector(AppViewController.showGoTo(_:)),
+                    input: "g",
+                    modifierFlags: [.command, .alternate]
+                ),
             ]),
         ]
     )

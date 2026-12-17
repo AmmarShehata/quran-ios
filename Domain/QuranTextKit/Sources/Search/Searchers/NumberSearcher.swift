@@ -30,14 +30,8 @@ struct NumberSearcher: Searcher {
 
     // MARK: Private
 
-    private static let numberParser: NumberFormatter = {
-        let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "en")
-        return formatter
-    }()
-
     private func search(for term: SearchTerm, quran: Quran) async throws -> [SearchResult] {
-        let components = parseIntArray(term.compactQuery)
+        let components = term.numbers
         guard !components.isEmpty else {
             return []
         }
@@ -91,28 +85,5 @@ struct NumberSearcher: Searcher {
             return nil
         }
         return SearchResult(text: hizb.localizedName, ranges: [], ayah: hizb.firstVerse)
-    }
-
-    private func parseIntArray(_ term: String) -> [Int] {
-        let components = term.components(separatedBy: ":")
-        guard !components.isEmpty, components.count <= 2 else {
-            return []
-        }
-        let result = components.compactMap { parseInt($0) }
-        if result.count != components.count {
-            return []
-        }
-        return result
-    }
-
-    private func parseInt(_ value: String) -> Int? {
-        guard let number = Self.numberParser.number(from: value) else {
-            return nil
-        }
-        switch CFNumberGetType(number) {
-        case .charType, .intType, .nsIntegerType, .shortType, .sInt8Type, .sInt16Type, .sInt32Type, .sInt64Type:
-            return number.intValue
-        default: return nil
-        }
     }
 }
