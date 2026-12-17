@@ -7,6 +7,9 @@
 
 import SwiftUI
 import UIKit
+#if targetEnvironment(macCatalyst)
+import AppKit
+#endif
 
 /// Folds the Mac sidebar down to its icons. UIKit's sidebar only shows or hides, so while folded it's hidden and a
 /// `SidebarRail` takes its place.
@@ -37,6 +40,12 @@ final class FoldingSidebar: NSObject, UITabBarController.Sidebar.Delegate, UIGes
         edgeDrag.cancelsTouchesInView = false
         edgeDrag.delegate = self
         tabBarController.view.addGestureRecognizer(edgeDrag)
+
+        #if targetEnvironment(macCatalyst)
+        let edgeHover = UIHoverGestureRecognizer(target: self, action: #selector(edgeHovered(_:)))
+        edgeHover.delegate = self
+        tabBarController.view.addGestureRecognizer(edgeHover)
+        #endif
     }
 
     // MARK: Internal
@@ -74,19 +83,36 @@ final class FoldingSidebar: NSObject, UITabBarController.Sidebar.Delegate, UIGes
         setRailShown(fold.isFolded && !isReading, in: tabBarController)
     }
 
-    /// Folds the sidebar once its edge is dragged close to the rail's width, and expands it once the rail's edge is
-    /// dragged away from there. UIKit resizes the sidebar with the pointer but stops at a minimum width, so beyond
-    /// that the pointer leaves the edge behind.
+    func beginEdgeDrag() {
+        edgeDrag = EdgeDrag(startedOnRail: fold.isFolded, initialWidth: sidebarWidth)
+    }
+
+    /// Folds the sidebar once its edge is dragged close to the rail's width, and expands it once the edge is dragged
+    /// away from there. UIKit stops the sidebar at a minimum width, so beyond that the pointer leaves the edge behind.
     func dragEdge(to position: CGFloat) {
-        guard !isReading else { return }
+        guard !isReading, let edgeDrag else { return }
         if fold.isFolded ? position > expandingPosition : position < foldingPosition {
             toggle()
         }
+        // UIKit's own drag resizes the sidebar, but only if it started on the sidebar's edge.
+        if edgeDrag.startedOnRail, !fold.isFolded {
+            sidebarWidth = min(max(position, Self.sidebarWidths.lowerBound), Self.sidebarWidths.upperBound)
+        }
+    }
+
+    func endEdgeDrag() {
+        guard let edgeDrag else { return }
+        self.edgeDrag = nil
+        guard fold.isFolded else { return }
+        // Expand it later at the width it had, not at the minimum this drag took it through. UIKit saves that minimum
+        // as its own drag ends, so wait for it.
+        Task { sidebarWidth = edgeDrag.initialWidth }
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         guard !isReading, let view = gestureRecognizer.view else { return false }
-        return abs(distanceFromLeadingEdge(touch.location(in: view), in: view) - edgePosition) <= edgeHitSlop
+        grabOffset = distanceFromLeadingEdge(touch.location(in: view), in: view) - edgePosition
+        return abs(grabOffset) <= edgeHitSlop
     }
 
     /// Runs beside UIKit's own drag, which resizes the sidebar.
@@ -128,7 +154,17 @@ final class FoldingSidebar: NSObject, UITabBarController.Sidebar.Delegate, UIGes
     /// How far from the sidebar's edge a drag of it can start.
     private let edgeHitSlop: CGFloat = 8
 
-    /// Both lie between the rail's width and UIKit's narrowest sidebar, 144 pt. The gap keeps a pointer resting there
+    private struct EdgeDrag {
+        let startedOnRail: Bool
+        let initialWidth: CGFloat?
+    }
+
+    private var edgeDrag: EdgeDrag?
+    /// How far from the edge the drag took hold of it, kept so that the edge doesn't jump to the pointer.
+    private var grabOffset: CGFloat = 0
+    private var isShowingResizeCursor = false
+
+    /// Both lie between the rail's width and UIKit's narrowest sidebar. The gap keeps a pointer resting there
     /// from folding and expanding by turns.
     private let foldingPosition = SidebarRail.width + 20
     private let expandingPosition = SidebarRail.width + 40
@@ -139,14 +175,77 @@ final class FoldingSidebar: NSObject, UITabBarController.Sidebar.Delegate, UIGes
         return view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? view.safeAreaInsets.right : view.safeAreaInsets.left
     }
 
+    /// The view UIKit lays the sidebar out in. There's no public way to set the sidebar's width, so this relies on a
+    /// private property. Without it the rail's edge still expands the sidebar, at the width it last had.
+    private var sidebarContainer: UIView? {
+        tabBarController?.view.subviews.first { $0.responds(to: NSSelectorFromString("setCurrentSidebarWidth:")) }
+    }
+
+    /// The width the sidebar was resized to, 0 if never.
+    private var sidebarWidth: CGFloat? {
+        get { sidebarContainer?.value(forKey: Self.sidebarWidthKey) as? CGFloat }
+        set {
+            guard let newValue, let sidebarContainer else { return }
+            sidebarContainer.setValue(newValue, forKey: Self.sidebarWidthKey)
+            sidebarContainer.setNeedsLayout()
+            // Has the section make room for the new width.
+            tabBarController?.selectedViewController?.view.setNeedsLayout()
+        }
+    }
+
+    private static let sidebarWidthKey = "currentSidebarWidth"
+    /// UIKit's own limits. It would keep a width beyond them, and start the next resize from there.
+    private static let sidebarWidths: ClosedRange<CGFloat> = 144 ... 320
+
     private func distanceFromLeadingEdge(_ point: CGPoint, in view: UIView) -> CGFloat {
         view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? view.bounds.width - point.x : point.x
     }
 
     @objc
     private func edgeDragged(_ recognizer: UIPanGestureRecognizer) {
-        guard recognizer.state == .changed, let view = recognizer.view else { return }
-        dragEdge(to: distanceFromLeadingEdge(recognizer.location(in: view), in: view))
+        guard let view = recognizer.view else { return }
+        let position = distanceFromLeadingEdge(recognizer.location(in: view), in: view) - grabOffset
+        switch recognizer.state {
+        case .began:
+            beginEdgeDrag()
+        case .changed:
+            dragEdge(to: position)
+            if edgeDrag?.startedOnRail == true {
+                setResizeCursor(true)
+            }
+        case .ended, .cancelled, .failed:
+            if edgeDrag?.startedOnRail == true {
+                setResizeCursor(abs(position - edgePosition) <= edgeHitSlop)
+            }
+            endEdgeDrag()
+        default:
+            break
+        }
+    }
+
+    #if targetEnvironment(macCatalyst)
+    /// UIKit shows the resize cursor over the full sidebar's edge but knows nothing of the rail's.
+    @objc
+    private func edgeHovered(_ recognizer: UIHoverGestureRecognizer) {
+        guard edgeDrag == nil, let view = recognizer.view else { return }
+        let isHovering = recognizer.state == .began || recognizer.state == .changed
+        let distance = distanceFromLeadingEdge(recognizer.location(in: view), in: view) - edgePosition
+        let isOnEdge = isHovering && !isReading && abs(distance) <= edgeHitSlop
+        // Over the full sidebar's edge the cursor is UIKit's to set.
+        if isOnEdge, !fold.isFolded { return }
+        setResizeCursor(isOnEdge)
+    }
+    #endif
+
+    private func setResizeCursor(_ isShown: Bool) {
+        #if targetEnvironment(macCatalyst)
+        if isShown {
+            NSCursor.resizeLeftRight.set()
+        } else if isShowingResizeCursor {
+            NSCursor.arrow.set()
+        }
+        isShowingResizeCursor = isShown
+        #endif
     }
 
     private func setRailShown(_ isShown: Bool, in tabBarController: UITabBarController) {
