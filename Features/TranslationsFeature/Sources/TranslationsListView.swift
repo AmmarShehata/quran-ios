@@ -57,7 +57,7 @@ private struct TranslationsListViewUI: View {
     let refresh: @Sendable () async -> Void
 
     var body: some View {
-        NoorList(selectsRowsOnMac: true, rowClickRunsActionOnMac: true) {
+        NoorList {
             if loading {
                 LoadingView()
             }
@@ -189,6 +189,7 @@ private struct TranslationsListSection<ListItem: View>: View {
     var body: some View {
         NoorSection(title: title, items, onDelete: onDelete, onMove: onMove) { item in
             listItem(item)
+                .noorMacDeleteMenu()
         }
     }
 }

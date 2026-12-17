@@ -49,7 +49,7 @@ private struct AyahSetContentView: View {
     }
 
     private var ayahList: some View {
-        NoorList(selectsRowsOnMac: true) {
+        NoorList {
             Section {
                 NoorListRows(
                     viewModel.entries,
@@ -58,6 +58,7 @@ private struct AyahSetContentView: View {
                     }
                 ) { entry in
                     ayahRow(entry)
+                        .noorMacDeleteMenu()
                 }
             } header: {
                 if let header = viewModel.content.header {
@@ -72,12 +73,14 @@ private struct AyahSetContentView: View {
                     .accessibilityRemoveTraits(.isHeader)
                 }
             } footer: {
-                Text(l("bookmarks.collections.ayahs.delete-hint"))
-                    .font(.body)
-                    .foregroundStyle(Color.tertiaryLabel)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top)
-                    .textCase(nil)
+                if !ProcessInfo.processInfo.isMacCatalystApp {
+                    Text(l("bookmarks.collections.ayahs.delete-hint"))
+                        .font(.body)
+                        .foregroundStyle(Color.tertiaryLabel)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top)
+                        .textCase(nil)
+                }
             }
         }
     }

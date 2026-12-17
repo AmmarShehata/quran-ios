@@ -18,6 +18,33 @@ public extension View {
     }
 }
 
+public extension View {
+    /// Adds Delete to the right-click menu of a `NoorListRows` row on Mac, where rows don't swipe. For rows without
+    /// a `noorItemContextMenu`, which has Delete itself. iPad and iPhone are unchanged.
+    func noorMacDeleteMenu() -> some View {
+        modifier(NoorMacDeleteMenu())
+    }
+}
+
+private struct NoorMacDeleteMenu: ViewModifier {
+    @Environment(\.noorListRowDelete) private var delete
+
+    func body(content: Content) -> some View {
+        if ProcessInfo.processInfo.isMacCatalystApp {
+            content
+                .contextMenu {
+                    if let delete {
+                        Button(role: .destructive, action: delete) {
+                            Label { Text(l("button.delete")) } icon: { NoorSystemImage.delete.image }
+                        }
+                    }
+                }
+        } else {
+            content
+        }
+    }
+}
+
 private struct NoorItemContextMenu: ViewModifier {
     let isEnabled: Bool
     let open: @MainActor () -> Void
@@ -34,7 +61,6 @@ private struct NoorItemContextMenu: ViewModifier {
                     NoorItemMenuItems(open: open, rename: rename, editNote: editNote, delete: delete, deleteAll: deleteAll)
                 }
             }
-            .modifier(NoorListRowOwnMenu())
     }
 }
 

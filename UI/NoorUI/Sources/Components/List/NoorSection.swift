@@ -153,13 +153,12 @@ public struct NoorListRows<Item: Identifiable, Row: View>: View {
     public var body: some View {
         ForEach(items) { item in
             NoorDeletableRow(
-                id: AnyHashable(item.id),
                 content: row(item),
                 isDeleteEnabled: onDelete != nil && canDelete(item) && !deletingItemIDs.contains(item.id),
                 delete: { delete(item) }
             )
         }
-        .onDelete(perform: deleteAction)
+        .onDelete(perform: ProcessInfo.processInfo.isMacCatalystApp ? nil : deleteAction)
         .onMove(perform: onMove)
     }
 
@@ -244,6 +243,7 @@ public struct NoorSection<Item: Identifiable, ListItem: View>: View {
 }
 
 public extension View {
+    /// On Mac rows don't swipe; their right-click menu has Delete.
     @ViewBuilder
     func noorDeleteSwipeAction(
         isEnabled: Bool = true,
@@ -264,20 +264,22 @@ private struct NoorDeleteSwipeActionModifier: ViewModifier {
     @ScaledMetric(relativeTo: .body) private var minimumContentHeight = 36
 
     func body(content: Content) -> some View {
-        content
-            .frame(minHeight: minimumContentHeight)
-            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                Button(role: .destructive, action: action) {
-                    Label(l("button.delete"), systemImage: NoorSystemImage.delete.rawValue)
+        let content = content.frame(minHeight: minimumContentHeight)
+        if ProcessInfo.processInfo.isMacCatalystApp {
+            content
+        } else {
+            content
+                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    Button(role: .destructive, action: action) {
+                        Label(l("button.delete"), systemImage: NoorSystemImage.delete.rawValue)
+                    }
                 }
-            }
+        }
     }
 }
 
-/// Swipe, Edit mode, the row's own controls, and on Mac the list's right-click Delete and ⌫ share one delete,
-/// so a row is deleted once at a time.
+/// Swipe, Edit mode, the row's own controls and its menu share one delete, so a row is deleted once at a time.
 private struct NoorDeletableRow<Content: View>: View {
-    let id: AnyHashable
     let content: Content
     let isDeleteEnabled: Bool
     let delete: Action
@@ -286,7 +288,6 @@ private struct NoorDeletableRow<Content: View>: View {
         content
             .environment(\.noorListRowDelete, availableDelete)
             .noorDeleteSwipeAction(isEnabled: isDeleteEnabled, action: delete)
-            .modifier(NoorListSelectableRow(id: id, delete: availableDelete))
     }
 
     private var availableDelete: Action? {

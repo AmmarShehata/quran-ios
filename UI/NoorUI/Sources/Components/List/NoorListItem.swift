@@ -129,12 +129,7 @@ public struct NoorListItem: View {
     }
 
     public var body: some View {
-        if action != nil, selectsRows, !rowClickRunsAction {
-            // A click selects the row; double-click or Return opens it.
-            content
-                .macHoverListRow()
-                .noorListRowOpen(performAction)
-        } else if action != nil {
+        if action != nil {
             Group {
                 if hasActionableAccessory {
                     // Use Tap gesture since tapping accessory button will also trigger the whole cell selection.
@@ -208,8 +203,6 @@ public struct NoorListItem: View {
     }
 
     @State private var currentTask: Task<Void, Never>? = nil
-    @Environment(\.noorListSelectsRows) private var selectsRows
-    @Environment(\.noorListRowClickRunsAction) private var rowClickRunsAction
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// At accessibility sizes, a sura or ayah reference wider than its column wraps instead of overflowing the row.

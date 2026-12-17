@@ -32,17 +32,10 @@ struct NoteCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if selectsRows {
-                // On Mac a click selects the note; double-click or Return opens its verse.
+            Button(action: selectAction) {
                 verseContent
-                    .macHoverHighlight(in: Rectangle())
-                    .noorListRowOpen(selectAction)
-            } else {
-                Button(action: selectAction) {
-                    verseContent
-                }
-                .buttonStyle(BackgroundHighlightingStyle())
             }
+            .buttonStyle(BackgroundHighlightingStyle())
 
             Divider()
                 .padding(.horizontal, cardPadding)
@@ -86,8 +79,6 @@ struct NoteCard: View {
     }
 
     // MARK: Private
-
-    @Environment(\.noorListSelectsRows) private var selectsRows
 
     private var verseContent: some View {
         VStack(alignment: .leading, spacing: contentSpacing) {

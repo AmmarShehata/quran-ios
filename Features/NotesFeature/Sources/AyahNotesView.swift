@@ -58,9 +58,10 @@ private struct AyahNotesContent: View {
 
     var body: some View {
         VStack {
-            NoorList(selectsRowsOnMac: true) {
+            NoorList {
                 NoorSection(notes, onDelete: deleteAction) { note in
                     NoteItemView(note: note, editAction: editAction)
+                        .noorMacDeleteMenu()
                 }
             }
 

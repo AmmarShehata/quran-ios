@@ -219,7 +219,7 @@ final class TitledBarButtonItem: UIBarButtonItem {
 @MainActor
 public final class NavigationEditModeController {
     /// `listItems` show only while there is a list to edit. On Mac there is no Edit button: rows delete from
-    /// their right-click menu or ⌫.
+    /// their right-click menu.
     public init(
         navigationItem: UINavigationItem,
         reload: AnyPublisher<Void, Never>,
