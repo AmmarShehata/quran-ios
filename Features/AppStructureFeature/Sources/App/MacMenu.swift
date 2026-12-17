@@ -27,6 +27,8 @@ public enum MacMenu {
         builder.remove(menu: .find)
         // One main window; Settings opens its own with ⌘,.
         builder.remove(menu: .newScene)
+        // There is no help book, so its only item says that help isn't available.
+        builder.remove(menu: .help)
 
         builder.insertSibling(settingsMenu, afterMenu: .about)
         builder.insertChild(viewMenu, atStartOfMenu: .view)
