@@ -246,6 +246,7 @@ struct AppIconRevealView: View {
                         .padding(.vertical, actionVerticalPadding / 2)
                         .frame(maxWidth: .infinity, minHeight: secondaryActionMinHeight)
                         .contentShape(Rectangle())
+                        .macHoverHighlight(in: Capsule())
                 }
                 .buttonStyle(.plain)
             }

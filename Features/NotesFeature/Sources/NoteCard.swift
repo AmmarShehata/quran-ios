@@ -35,6 +35,7 @@ struct NoteCard: View {
             if selectsRows {
                 // On Mac a click selects the note; double-click or Return opens its verse.
                 verseContent
+                    .macHoverHighlight(in: Rectangle())
                     .noorListRowOpen(selectAction)
             } else {
                 Button(action: selectAction) {
