@@ -49,6 +49,15 @@ public enum MacMenu {
 
     private static var viewMenu: UIMenu {
         UIMenu(options: .displayInline, children: [
+            UIMenu(options: .displayInline, children: MacSection.allCases.enumerated().map { index, section in
+                UIKeyCommand(
+                    title: section.title,
+                    action: #selector(AppViewController.showSection(_:)),
+                    input: "\(index + 1)",
+                    modifierFlags: .command,
+                    propertyList: section.rawValue
+                )
+            }),
             UIKeyCommand(
                 title: l("translation.text-type.translation"),
                 action: #selector(QuranMenuCommands.toggleTranslation(_:)),

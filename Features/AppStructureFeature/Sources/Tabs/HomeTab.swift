@@ -47,7 +47,7 @@ private final class HomeTabInteractor: TabInteractor {
     private let homeBuilder: HomeBuilder
 }
 
-private final class HomeTabViewController: TabViewController {
+final class HomeTabViewController: TabViewController {
     override func getTabBarItem() -> UITabBarItem {
         UITabBarItem(
             title: "\(l("home.suras")) / \(l("home.juzs"))",

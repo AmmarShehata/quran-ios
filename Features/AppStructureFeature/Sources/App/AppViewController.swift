@@ -111,6 +111,39 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
         selectTab { $0 is SearchTabViewController }
     }
 
+    /// Menu bar command: switches to a sidebar section. The section already showing goes back to its
+    /// first screen, as clicking a selected tab does, so it also leaves the reader.
+    @objc
+    func showSection(_ sender: Any?) {
+        guard let section = Self.section(of: sender) else {
+            return
+        }
+        if let selectedViewController, section.matches(selectedViewController) {
+            (selectedViewController as? UINavigationController)?.popToRootViewController(animated: true)
+        } else {
+            selectTab { section.matches($0) }
+        }
+    }
+
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        switch action {
+        case #selector(showSection(_:)):
+            // A sheet finishes first; a popover doesn't block the window.
+            let presented = presentedViewController
+            return presented == nil || presented?.modalPresentationStyle == .popover
+        default:
+            return super.canPerformAction(action, withSender: sender)
+        }
+    }
+
+    override func validate(_ command: UICommand) {
+        super.validate(command)
+        if command.action == #selector(showSection(_:)) {
+            let isSelected = selectedViewController.map { Self.section(of: command)?.matches($0) == true }
+            command.state = isSelected == true ? .on : .off
+        }
+    }
+
     /// Menu bar command: opens the Settings window on Mac, or switches to the Settings tab.
     @objc
     func showSettings(_ sender: Any?) {
@@ -165,6 +198,10 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
     private var hasStartedPostLaunchPresentation = false
     /// The orientations the tab being left supported, captured before a tab switch.
     private var previousTabOrientations: UIInterfaceOrientationMask?
+
+    private static func section(of sender: Any?) -> MacSection? {
+        ((sender as? UICommand)?.propertyList as? String).flatMap(MacSection.init)
+    }
 
     private let tabNames = ["home", "notes", "bookmarks", "search", "settings"]
 

@@ -51,7 +51,7 @@ private final class NotesTabInteractor: TabInteractor {
     private let showBookmarks: () -> Void
 }
 
-private class NotesTabViewController: TabViewController {
+final class NotesTabViewController: TabViewController {
     override func getTabBarItem() -> UITabBarItem {
         UITabBarItem(
             title: l("tab.notes"),
