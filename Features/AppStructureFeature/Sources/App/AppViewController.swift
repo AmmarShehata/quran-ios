@@ -70,6 +70,9 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
         if #available(macCatalyst 18.0, *) {
             mode = .tabSidebar
             sidebar.bottomBarView = makeSettingsBar()
+            let showSidebarButton = ShowSidebarButton(tabBarController: self)
+            sidebar.delegate = showSidebarButton
+            self.showSidebarButton = showSidebarButton
         }
         #endif
         updateCrashContext(selectedIndex: selectedIndex)
@@ -244,6 +247,9 @@ class AppViewController: UITabBarController, UITabBarControllerDelegate, AppPres
 
     /// Keeps the sidebar gear's SwiftUI host alive; the sidebar holds only its view.
     private var settingsBarHost: UIViewController?
+
+    /// Keeps the `ShowSidebarButton` alive; the sidebar holds its delegate weakly.
+    private var showSidebarButton: AnyObject?
 
     private var visibleViewController: UIViewController? {
         presentedViewController ?? selectedViewController

@@ -78,6 +78,7 @@ public enum NoorSystemImage: String {
     case more = "ellipsis"
     case moreCircle = "ellipsis.circle"
     case sortOrder = "arrow.up.arrow.down"
+    case sidebar = "sidebar.leading"
     /// Quran pages turn right to left, so the next verse points left and `previousVerse` points right.
     case nextVerse = "chevron.left"
 
