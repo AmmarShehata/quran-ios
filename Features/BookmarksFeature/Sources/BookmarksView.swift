@@ -10,6 +10,7 @@ import Localization
 import NoorUI
 import QuranAnnotations
 import QuranKit
+import QuranText
 import SwiftUI
 import UIx
 
@@ -26,6 +27,9 @@ struct BookmarksView: View {
             editMode: $viewModel.editMode,
             error: $viewModel.error,
             bookmarks: viewModel.bookmarks,
+            showsPageOpenings: viewModel.showsPageOpenings,
+            pageOpenings: viewModel.pageOpenings,
+            quranFont: viewModel.reading.quranFont,
             start: { await viewModel.start() },
             selectAction: { viewModel.navigateTo($0) },
             deleteAction: { viewModel.deleteItem($0) }
@@ -41,6 +45,9 @@ private struct BookmarksViewUI: View {
     @Binding var error: Error?
 
     let bookmarks: [PageBookmark]
+    var showsPageOpenings = false
+    var pageOpenings: [Page: QuranText] = [:]
+    var quranFont: QuranFont = .uthmanicHafs
     let start: AsyncAction
     let selectAction: ItemAction<PageBookmark>
     let deleteAction: ItemDeletionAction<PageBookmark>
@@ -52,7 +59,11 @@ private struct BookmarksViewUI: View {
             } else {
                 NoorList(selectsRowsOnMac: true) {
                     NoorSection(bookmarks, onDelete: deleteAction) { bookmark in
-                        listItem(bookmark)
+                        if showsPageOpenings {
+                            macRow(bookmark)
+                        } else {
+                            listItem(bookmark)
+                        }
                     }
                 }
             }
@@ -71,6 +82,17 @@ private struct BookmarksViewUI: View {
             title: l("bookmarks.no-data.title"),
             text: l("bookmarks.no-data.text"),
             image: .bookmark
+        )
+    }
+
+    private func macRow(_ bookmark: PageBookmark) -> some View {
+        let page = bookmark.page
+        return MacVerseRow(
+            marker: .image(.bookmark, color: .red),
+            title: "\(suras: page.suras)",
+            details: .text([page.startJuz.localizedName, page.localizedName, bookmark.creationDate.timeAgo()].joined(separator: " · ")),
+            quranText: pageOpenings[page].map { "\(quran: $0, font: quranFont, color: .clear, lineLimit: 1)" },
+            open: { selectAction(bookmark) }
         )
     }
 

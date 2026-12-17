@@ -6,6 +6,8 @@ import Foundation
 import PageBookmarkPersistence
 import QuranAnnotations
 import QuranKit
+import QuranResources
+import QuranTextKit
 import XCTest
 @testable import BookmarksFeature
 
@@ -72,16 +74,39 @@ final class BookmarksViewModelTests: XCTestCase {
         XCTAssertEqual(navigatedPage, page)
     }
 
+    func test_start_showingPageOpenings_loadsEachPagesFirstAyah() async throws {
+        let page = Quran.hafsMadani1405.pages[0]
+        let persistence = PageBookmarkPersistenceSpy()
+        persistence.storedBookmarks = [PageBookmarkPersistenceModel(page: page, creationDate: Date())]
+        let sut = makeSUT(persistence: persistence, showsPageOpenings: true)
+        let loaded = expectation(description: "Loads the opening")
+        let observation = sut.$pageOpenings.first { !$0.isEmpty }.sink { _ in loaded.fulfill() }
+        let task = Task { await sut.start() }
+        defer {
+            task.cancel()
+            observation.cancel()
+        }
+
+        await fulfillment(of: [loaded], timeout: 5)
+
+        let textService = QuranTextDataService(databasesURL: FileManager.default.temporaryDirectory, quranFileURL: QuranResources.quranUthmaniV2Database)
+        let expected = try await textService.numberedArabicText(for: [page.firstVerse])
+        XCTAssertEqual(Array(sut.pageOpenings.values), [expected])
+    }
+
     // MARK: Private
 
     private func makeSUT(
         persistence: PageBookmarkPersistenceSpy = PageBookmarkPersistenceSpy(),
+        showsPageOpenings: Bool = false,
         navigateTo: @escaping (Page) -> Void = { _ in }
     ) -> BookmarksViewModel {
         let service = PageBookmarkService(persistence: persistence)
         return BookmarksViewModel(
             analytics: AnalyticsLibrarySpy(),
             service: service,
+            textService: QuranTextDataService(databasesURL: FileManager.default.temporaryDirectory, quranFileURL: QuranResources.quranUthmaniV2Database),
+            showsPageOpenings: showsPageOpenings,
             navigateTo: navigateTo
         )
     }
@@ -89,6 +114,7 @@ final class BookmarksViewModelTests: XCTestCase {
 
 private final class PageBookmarkPersistenceSpy: PageBookmarkPersistence {
     let removeExpectation = XCTestExpectation(description: "Remove bookmark")
+    var storedBookmarks: [PageBookmarkPersistenceModel] = []
     var removedPages: [Page] = []
     var removeError: Error?
     var suspendRemoval = false
@@ -96,7 +122,7 @@ private final class PageBookmarkPersistenceSpy: PageBookmarkPersistence {
     private var removalContinuation: CheckedContinuation<Void, Never>?
 
     func pageBookmarks() -> AnyPublisher<[PageBookmarkPersistenceModel], Never> {
-        Just([]).eraseToAnyPublisher()
+        Just(storedBookmarks).eraseToAnyPublisher()
     }
 
     func insertPageBookmark(at _: Page) async throws {}

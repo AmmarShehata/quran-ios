@@ -75,6 +75,37 @@ final class NotesViewModelTests: XCTestCase {
         XCTAssertNil(sut.error)
     }
 
+    func test_deleteItemAfterConfirmation_deletesOnlyOnceConfirmed() async throws {
+        let item = try await storedNoteItem()
+        let sut = makeSUT()
+        sut.notes = [item]
+
+        XCTAssertNil(sut.deleteItemAfterConfirmation(item))
+        XCTAssertEqual(sut.notes, [item])
+        XCTAssertEqual(sut.notesToDelete, [item])
+
+        await sut.confirmDeletion()
+
+        let notes = try await storedNotes()
+        XCTAssertTrue(notes.isEmpty)
+        XCTAssertTrue(sut.notes.isEmpty)
+        XCTAssertTrue(sut.notesToDelete.isEmpty)
+    }
+
+    func test_cancelDeletion_keepsTheNote() async throws {
+        let item = try await storedNoteItem()
+        let sut = makeSUT()
+        sut.notes = [item]
+        _ = sut.deleteItemAfterConfirmation(item)
+
+        sut.cancelDeletion()
+        await sut.confirmDeletion()
+
+        let notes = try await storedNotes()
+        XCTAssertEqual(notes.count, 1)
+        XCTAssertEqual(sut.notes, [item])
+    }
+
     func test_start_observesNotesFromMobileSyncDatabase() async throws {
         let ayah = AyahNumber(quran: .hafsMadani1405, sura: 1, ayah: 1)!
         try await noteService.createNote(body: "Observed note", startAyah: ayah, endAyah: ayah)
@@ -359,6 +390,13 @@ final class NotesViewModelTests: XCTestCase {
         let task = Task { await sut.start() }
         await waitUntil { sut.highlights.count == count }
         return task
+    }
+
+    private func storedNoteItem() async throws -> NoteItem {
+        let ayah = AyahNumber(quran: .hafsMadani1405, sura: 1, ayah: 1)!
+        try await noteService.createNote(body: "Delete me", startAyah: ayah, endAyah: ayah)
+        let stored = try await storedNotes()
+        return try NoteItem(note: XCTUnwrap(stored.first), quranText: "Verse")
     }
 
     private func storedNotes() async throws -> [QuranAnnotations.Note] {

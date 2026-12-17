@@ -11,17 +11,19 @@ import UIKit
 import UIx
 
 /// What a selected row of a Mac `NoorList` can do: Delete from the right-click menu or ⌫, and open on
-/// double-click or Return.
+/// double-click or Return. The menu also has Open and Edit Note.
 struct NoorListRowActions {
-    init(delete: Action? = nil, open: Action? = nil, hasOwnMenu: Bool = false) {
+    init(delete: Action? = nil, open: Action? = nil, edit: Action? = nil, hasOwnMenu: Bool = false) {
         self.delete = delete
         self.open = open
+        self.edit = edit
         self.hasOwnMenu = hasOwnMenu
     }
 
     /// `nil` while the row can't be deleted, including while it is being deleted.
     var delete: Action?
     var open: Action?
+    var edit: Action?
     /// The row shows its own right-click menu, which already has Delete, so the list adds none.
     var hasOwnMenu: Bool
 }
@@ -44,6 +46,14 @@ enum NoorListSelection {
             return nil
         }
         return rows[id]?.open
+    }
+
+    /// The one selected row, whose Open and Edit the list's menu shows, unless the row shows its own menu.
+    static func menuRow(for selection: Set<AnyHashable>, in rows: [AnyHashable: NoorListRowActions]) -> NoorListRowActions? {
+        guard selection.count == 1, let id = selection.first, let row = rows[id], !row.hasOwnMenu else {
+            return nil
+        }
+        return row
     }
 }
 
@@ -76,6 +86,9 @@ final class NoorListRowRegistry {
         for (id, open) in opens {
             rows[id, default: NoorListRowActions()].open = open.value.action
         }
+        for (id, edit) in edits {
+            rows[id, default: NoorListRowActions()].edit = edit.value.action
+        }
         for id in ownMenus.keys {
             rows[id, default: NoorListRowActions()].hasOwnMenu = true
         }
@@ -93,6 +106,16 @@ final class NoorListRowRegistry {
     func removeOpen(for id: AnyHashable, token: UUID) {
         if opens[id]?.token == token {
             opens[id] = nil
+        }
+    }
+
+    func setEdit(_ edit: NoorListActionBox, for id: AnyHashable, token: UUID) {
+        edits[id] = Registration(token: token, value: edit)
+    }
+
+    func removeEdit(for id: AnyHashable, token: UUID) {
+        if edits[id]?.token == token {
+            edits[id] = nil
         }
     }
 
@@ -115,6 +138,7 @@ final class NoorListRowRegistry {
 
     private var deletes: [AnyHashable: NoorListActionBox] = [:]
     private var opens: [AnyHashable: Registration<NoorListActionBox>] = [:]
+    private var edits: [AnyHashable: Registration<NoorListActionBox>] = [:]
     private var ownMenus: [AnyHashable: Registration<Void>] = [:]
 }
 
@@ -216,6 +240,37 @@ public extension View {
     /// Return on it. Elsewhere it changes nothing.
     func noorListRowOpen(_ open: @escaping Action) -> some View {
         modifier(NoorListRowOpenModifier(open: open))
+    }
+}
+
+extension View {
+    /// In a `NoorList` that selects rows on Mac, adds Edit Note to the row's right-click menu.
+    func noorListRowEdit(_ edit: Action?) -> some View {
+        modifier(NoorListRowEditModifier(edit: edit))
+    }
+}
+
+private struct NoorListRowEditModifier: ViewModifier {
+    let edit: Action?
+
+    @Environment(\.noorListRowRegistry) private var registry
+    @Environment(\.noorListRowID) private var id
+    @State private var token = UUID()
+    @State private var box = NoorListActionBox()
+
+    func body(content: Content) -> some View {
+        box.action = edit
+        return content
+            .onAppear {
+                if let id {
+                    registry?.setEdit(box, for: id, token: token)
+                }
+            }
+            .onDisappear {
+                if let id {
+                    registry?.removeEdit(for: id, token: token)
+                }
+            }
     }
 }
 

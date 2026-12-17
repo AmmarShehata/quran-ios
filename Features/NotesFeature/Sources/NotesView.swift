@@ -17,9 +17,11 @@ import UIx
 @MainActor
 struct NotesView: View {
     @StateObject var viewModel: NotesViewModel
+    var isMac = ProcessInfo.processInfo.isMacCatalystApp
 
     var body: some View {
         NotesViewUI(
+            isMac: isMac,
             editMode: $viewModel.editMode,
             error: $viewModel.error,
             canRefresh: canRefresh,
@@ -32,7 +34,7 @@ struct NotesView: View {
             start: { await viewModel.start() },
             selectAction: { viewModel.navigateTo($0) },
             editAction: { viewModel.editNote($0) },
-            deleteAction: { viewModel.deleteItem($0) },
+            deleteAction: { isMac ? viewModel.deleteItemAfterConfirmation($0) : viewModel.deleteItem($0) },
             showHighlights: { showHighlights() },
             dismissHighlightsTip: { dismissHighlightsTip() }
         )
@@ -85,6 +87,7 @@ struct NotesView: View {
 private struct NotesViewUI: View {
     // MARK: Internal
 
+    var isMac = false
     @Binding var editMode: EditMode
     @Binding var error: Error?
 
@@ -125,10 +128,14 @@ private struct NotesViewUI: View {
                         }
                     }
                     NoorSection(notes, onDelete: deleteAction) { note in
-                        listItem(note)
-                            .listRowInsets(.init(top: 6, leading: 0, bottom: 6, trailing: 0))
-                            .listRowBackground(Color.clear)
-                            .listRowSeparator(.hidden)
+                        if isMac {
+                            macRow(note)
+                        } else {
+                            listItem(note)
+                                .listRowInsets(.init(top: 6, leading: 0, bottom: 6, trailing: 0))
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                        }
                     }
                 }
                 .animation(reduceMotion ? nil : NoorAnimation.standard, value: showsTip)
@@ -240,6 +247,27 @@ private struct NotesViewUI: View {
             title: lFormat("notes.search.no-results.title", searchTerm),
             text: l("notes.search.no-results.text"),
             image: .search
+        )
+    }
+
+    /// The note beside its ayah. A highlight without text shows its reference first.
+    private func macRow(_ item: NoteItem) -> some View {
+        let page = item.note.startAyah.page
+        let location = [page.startJuz.localizedName, page.localizedName, item.note.modifiedDate.timeAgo()].joined(separator: " · ")
+        let reference = subheadingText(for: item)
+        let noteText = item.noteText.trimmingCharacters(in: .whitespacesAndNewlines)
+        #if QURAN_SYNC
+        let color = Color.accentColor
+        #else
+        let color = item.note.color.color
+        #endif
+        return MacVerseRow(
+            marker: .color(color),
+            title: noteText.isEmpty ? reference : titleText(for: noteText),
+            details: noteText.isEmpty ? .text(location) : "\(reference) · \(location)",
+            quranText: quranText(item),
+            open: { selectAction(item) },
+            edit: { editAction(item) }
         )
     }
 

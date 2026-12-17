@@ -48,6 +48,12 @@ final class NotesViewController: UIHostingController<NotesView>, UISearchBarDele
                 }
             }
             .store(in: &cancellables)
+
+        // The next main-queue turn, so deleting several selected notes asks once.
+        viewModel.$notesToDelete
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.confirmDeletionIfNeeded() }
+            .store(in: &cancellables)
     }
 
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
@@ -81,6 +87,21 @@ final class NotesViewController: UIHostingController<NotesView>, UISearchBarDele
         hidesNavigationBarDuringPresentation: false
     )
     private var cancellables: Set<AnyCancellable> = []
+
+    private func confirmDeletionIfNeeded() {
+        guard !viewModel.notesToDelete.isEmpty else {
+            return
+        }
+        // An active search is itself presented, and a controller presents only one other.
+        let presenter = presentedViewController ?? self
+        let delete: AsyncAction = { [viewModel] in await viewModel.confirmDeletion() }
+        let cancel: () -> Void = { [viewModel] in viewModel.cancelDeletion() }
+        #if QURAN_SYNC
+        presenter.confirmSyncedNoteDelete(delete: delete, cancel: cancel)
+        #else
+        presenter.confirmNoteDelete(delete: delete, cancel: cancel)
+        #endif
+    }
 
     private var currentEditMode: EditMode? {
         if viewModel.notes.isEmpty {

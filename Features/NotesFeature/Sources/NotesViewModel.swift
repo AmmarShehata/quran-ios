@@ -98,6 +98,8 @@ final class NotesViewModel: ObservableObject {
     @Published private(set) var isHighlightsTipDismissed: Bool
     #endif
     @Published var notes: [NoteItem] = []
+    /// Notes waiting for the user to confirm their deletion.
+    @Published private(set) var notesToDelete: [NoteItem] = []
     @Published var searchTerm: String = ""
     @Published var reading: Reading
 
@@ -239,6 +241,30 @@ final class NotesViewModel: ObservableObject {
             #endif
             pendingDeletionIDs.remove(item.id)
         }
+    }
+
+    /// Deletes a highlight right away but asks about a note with text, as the note editor does. For Mac, where one
+    /// key press deletes the selected notes.
+    func deleteItemAfterConfirmation(_ item: NoteItem) -> AsyncAction? {
+        guard !item.noteText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return deleteItem(item)
+        }
+        if !notesToDelete.contains(where: { $0.id == item.id }) {
+            notesToDelete.append(item)
+        }
+        return nil
+    }
+
+    func confirmDeletion() async {
+        let operations = notesToDelete.compactMap { deleteItem($0) }
+        notesToDelete = []
+        for operation in operations {
+            await operation()
+        }
+    }
+
+    func cancelDeletion() {
+        notesToDelete = []
     }
 
     func prepareNotesForSharing() async throws -> String {

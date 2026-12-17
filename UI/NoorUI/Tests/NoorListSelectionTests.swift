@@ -50,6 +50,21 @@ final class NoorListSelectionTests: XCTestCase {
         XCTAssertNil(NoorListSelection.open(for: [], in: rows))
     }
 
+    func test_menuRow_isTheOneSelectedRowWithoutItsOwnMenu() {
+        var edited = false
+        let rows: [AnyHashable: NoorListRowActions] = [
+            "a": NoorListRowActions(edit: { edited = true }),
+            "b": NoorListRowActions(edit: {}, hasOwnMenu: true),
+        ]
+
+        NoorListSelection.menuRow(for: ["a"], in: rows)?.edit?()
+
+        XCTAssertTrue(edited)
+        XCTAssertNil(NoorListSelection.menuRow(for: ["b"], in: rows))
+        XCTAssertNil(NoorListSelection.menuRow(for: ["a", "b"], in: rows))
+        XCTAssertNil(NoorListSelection.menuRow(for: [], in: rows))
+    }
+
     func test_menuDeletions_leaveRowsWithTheirOwnMenuToIt() {
         let rows: [AnyHashable: NoorListRowActions] = [
             "a": NoorListRowActions(delete: {}),

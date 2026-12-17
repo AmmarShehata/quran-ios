@@ -6,6 +6,8 @@ import Localization
 import PageBookmarkPersistence
 import QuranAnnotations
 import QuranKit
+import QuranResources
+import QuranTextKit
 import UIKit
 import XCTest
 @testable import BookmarksFeature
@@ -44,6 +46,7 @@ final class BookmarksViewControllerTests: XCTestCase {
         BookmarksViewModel(
             analytics: AnalyticsLibrarySpy(),
             service: PageBookmarkService(persistence: NoopPageBookmarkPersistence()),
+            textService: QuranTextDataService(databasesURL: FileManager.default.temporaryDirectory, quranFileURL: QuranResources.quranUthmaniV2Database),
             navigateTo: { _ in }
         )
     }

@@ -75,7 +75,7 @@ public struct NoorList<Content: View>: View {
         // selected. Rows open on double-click themselves (`noorListRowOpen`) and on Return (`openKey`).
         if #available(iOS 16.0, *) {
             list.contextMenu(forSelectionType: AnyHashable.self) { ids in
-                deleteMenuItem(for: ids)
+                menuItems(for: ids)
             }
         } else {
             list
@@ -121,7 +121,18 @@ public struct NoorList<Content: View>: View {
     }
 
     @ViewBuilder
-    private func deleteMenuItem(for ids: Set<AnyHashable>) -> some View {
+    private func menuItems(for ids: Set<AnyHashable>) -> some View {
+        let row = NoorListSelection.menuRow(for: ids, in: registry.rows)
+        if let open = row?.open {
+            Button(action: open) {
+                Label { Text(l("bookmarks.reading.open")) } icon: { NoorSystemImage.book.image }
+            }
+        }
+        if let edit = row?.edit {
+            Button(action: edit) {
+                Label { Text(l("ayah.menu.edit-note")) } icon: { NoorSystemImage.edit.image }
+            }
+        }
         let deletions = NoorListSelection.menuDeletions(for: ids, in: registry.rows)
         if !deletions.isEmpty {
             Button(role: .destructive) {

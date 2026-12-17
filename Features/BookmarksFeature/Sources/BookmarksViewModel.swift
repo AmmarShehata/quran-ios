@@ -9,8 +9,12 @@
 import Analytics
 import AnnotationsService
 import Combine
+import Crashing
+import Foundation
 import QuranAnnotations
 import QuranKit
+import QuranText
+import QuranTextKit
 import ReadingService
 import SwiftUI
 import UIx
@@ -23,11 +27,18 @@ final class BookmarksViewModel: ObservableObject {
     init(
         analytics: AnalyticsLibrary,
         service: PageBookmarkService,
+        textService: QuranTextDataService,
+        showsPageOpenings: Bool = ProcessInfo.processInfo.isMacCatalystApp,
         navigateTo: @escaping (Page) -> Void
     ) {
         self.analytics = analytics
         self.service = service
+        self.textService = textService
+        self.showsPageOpenings = showsPageOpenings
+        reading = readingPreferences.reading
         self.navigateTo = navigateTo
+        readingPreferences.$reading
+            .assign(to: &$reading)
     }
 
     // MARK: Internal
@@ -35,6 +46,11 @@ final class BookmarksViewModel: ObservableObject {
     @Published var editMode: EditMode = .inactive
     @Published var error: Error? = nil
     @Published var bookmarks: [PageBookmark] = []
+    @Published private(set) var reading: Reading
+    /// The first ayah of each bookmarked page, which Mac's wide rows show.
+    @Published private(set) var pageOpenings: [Page: QuranText] = [:]
+
+    let showsPageOpenings: Bool
 
     func start() async {
         let bookmarksSequence = readingPreferences.$reading
@@ -49,6 +65,7 @@ final class BookmarksViewModel: ObservableObject {
             self.bookmarks = bookmarks
                 .filter { !pendingDeletionBookmarks.contains($0.id) }
                 .sorted { $0.creationDate > $1.creationDate }
+            await loadPageOpenings()
         }
     }
 
@@ -94,7 +111,22 @@ final class BookmarksViewModel: ObservableObject {
     private let navigateTo: (Page) -> Void
     private let analytics: AnalyticsLibrary
     private let service: PageBookmarkService
+    private let textService: QuranTextDataService
     private let readingPreferences = ReadingPreferences.shared
     private var pendingDeletionBookmarks: Set<Page> = []
+
+    private func loadPageOpenings() async {
+        guard showsPageOpenings else {
+            return
+        }
+        for page in bookmarks.map(\.page) where pageOpenings[page] == nil {
+            do {
+                pageOpenings[page] = try await textService.numberedArabicText(for: [page.firstVerse])
+            } catch {
+                // The row still has the sura and page.
+                crasher.recordError(error, reason: "Failed to load a bookmarked page's first ayah")
+            }
+        }
+    }
 }
 #endif
