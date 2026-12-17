@@ -153,7 +153,7 @@ public struct NoorListRows<Item: Identifiable, Row: View>: View {
     public var body: some View {
         ForEach(items) { item in
             NoorDeletableRow(
-                content: row(item),
+                content: row(item).macRowReorder(isEnabled: onMove != nil),
                 isDeleteEnabled: onDelete != nil && canDelete(item) && !deletingItemIDs.contains(item.id),
                 delete: { delete(item) }
             )
