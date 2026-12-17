@@ -74,16 +74,19 @@ final class FoldingSidebar: NSObject, UITabBarController.Sidebar.Delegate, UIGes
         setRailShown(fold.isFolded && !isReading, in: tabBarController)
     }
 
-    /// Folds the sidebar once its edge is dragged closer to the rail's width than to its own. UIKit resizes the
-    /// sidebar with the pointer but stops at a minimum width, so beyond that the pointer leaves the edge behind.
-    func dragEdge(to position: CGFloat, sidebarWidth: CGFloat) {
-        guard !isReading, !fold.isFolded, position < (sidebarWidth + SidebarRail.width) / 2 else { return }
-        toggle()
+    /// Folds the sidebar once its edge is dragged close to the rail's width, and expands it once the rail's edge is
+    /// dragged away from there. UIKit resizes the sidebar with the pointer but stops at a minimum width, so beyond
+    /// that the pointer leaves the edge behind.
+    func dragEdge(to position: CGFloat) {
+        guard !isReading else { return }
+        if fold.isFolded ? position > expandingPosition : position < foldingPosition {
+            toggle()
+        }
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        guard !isReading, !fold.isFolded, let view = gestureRecognizer.view else { return false }
-        return abs(distanceFromLeadingEdge(touch.location(in: view), in: view) - sidebarWidth) <= edgeHitSlop
+        guard !isReading, let view = gestureRecognizer.view else { return false }
+        return abs(distanceFromLeadingEdge(touch.location(in: view), in: view) - edgePosition) <= edgeHitSlop
     }
 
     /// Runs beside UIKit's own drag, which resizes the sidebar.
@@ -125,8 +128,13 @@ final class FoldingSidebar: NSObject, UITabBarController.Sidebar.Delegate, UIGes
     /// How far from the sidebar's edge a drag of it can start.
     private let edgeHitSlop: CGFloat = 8
 
-    /// The space the sidebar takes from the section beside it.
-    private var sidebarWidth: CGFloat {
+    /// Both lie between the rail's width and UIKit's narrowest sidebar, 144 pt. The gap keeps a pointer resting there
+    /// from folding and expanding by turns.
+    private let foldingPosition = SidebarRail.width + 20
+    private let expandingPosition = SidebarRail.width + 40
+
+    /// The edge of the sidebar or the rail: the space it takes from the section beside it.
+    private var edgePosition: CGFloat {
         guard let view = tabBarController?.selectedViewController?.view else { return 0 }
         return view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? view.safeAreaInsets.right : view.safeAreaInsets.left
     }
@@ -138,7 +146,7 @@ final class FoldingSidebar: NSObject, UITabBarController.Sidebar.Delegate, UIGes
     @objc
     private func edgeDragged(_ recognizer: UIPanGestureRecognizer) {
         guard recognizer.state == .changed, let view = recognizer.view else { return }
-        dragEdge(to: distanceFromLeadingEdge(recognizer.location(in: view), in: view), sidebarWidth: sidebarWidth)
+        dragEdge(to: distanceFromLeadingEdge(recognizer.location(in: view), in: view))
     }
 
     private func setRailShown(_ isShown: Bool, in tabBarController: UITabBarController) {

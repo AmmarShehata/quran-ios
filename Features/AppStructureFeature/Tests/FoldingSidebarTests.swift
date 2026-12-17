@@ -57,16 +57,32 @@ final class FoldingSidebarTests: XCTestCase {
     }
 
     func test_draggingTheEdge_foldsOnlyWellPastTheMinimumWidth() {
-        sidebar.dragEdge(to: 190, sidebarWidth: 191)
-        sidebar.dragEdge(to: 130, sidebarWidth: 144)
+        sidebar.dragEdge(to: 190)
+        sidebar.dragEdge(to: 130)
         XCTAssertFalse(sidebar.isFolded)
 
-        sidebar.dragEdge(to: 100, sidebarWidth: 144)
+        sidebar.dragEdge(to: 100)
+        sidebar.dragEdge(to: 20)
+        XCTAssertTrue(sidebar.isFolded)
+    }
+
+    func test_draggingTheRailsEdgeOutward_expands() {
+        sidebar.toggle()
+
+        sidebar.dragEdge(to: 110)
         XCTAssertTrue(sidebar.isFolded)
 
-        // The rest of the same drag leaves it folded.
-        sidebar.dragEdge(to: 20, sidebarWidth: 84)
-        XCTAssertTrue(sidebar.isFolded)
+        sidebar.dragEdge(to: 130)
+        sidebar.dragEdge(to: 300)
+        XCTAssertFalse(sidebar.isFolded)
+    }
+
+    func test_draggingWhileReading_changesNothing() {
+        sidebar.isReading = true
+
+        sidebar.dragEdge(to: 20)
+
+        XCTAssertFalse(sidebar.isFolded)
     }
 
     // MARK: Private
